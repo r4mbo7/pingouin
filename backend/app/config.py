@@ -41,7 +41,13 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"]
+
+    @classmethod
+    def init_app(cls, app):
+        url = os.environ.get("DATABASE_URL")
+        if not url:
+            raise RuntimeError("DATABASE_URL environment variable is required in production")
+        app.config["SQLALCHEMY_DATABASE_URI"] = url
 
 
 config_by_name = {

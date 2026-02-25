@@ -16,7 +16,11 @@ def create_app(config_name: str | None = None) -> Flask:
             config_name = "development"
 
     app = Flask(__name__)
-    app.config.from_object(config_by_name[config_name])
+    config_obj = config_by_name[config_name]
+    app.config.from_object(config_obj)
+
+    if hasattr(config_obj, "init_app"):
+        config_obj.init_app(app)
 
     CORS(app, resources={r"/api/*": {"origins": "*"}})
 
