@@ -1,8 +1,104 @@
 # Pingouin
 
+URL monitoring application. Probes your services every minute, displays 48-hour uptime history, and sends daily email recaps.
 
+## Stack
 
-## Getting started
+- **Frontend**: React 19 + TypeScript, Material UI, TanStack Query, Vite
+- **Backend**: Python/Flask, SQLAlchemy, APScheduler
+- **Database**: PostgreSQL 16
+- **Email testing**: Mailhog (local)
+
+## Quick Start
+
+```bash
+cp .env.example .env
+# Edit .env — set AUTH_PASSWORD, JWT_SECRET_KEY, RECAP_EMAIL_TO at minimum
+
+docker compose up -d
+docker compose exec backend flask --app app db upgrade
+
+# App: http://localhost:5173
+# Mailhog: http://localhost:8025
+```
+
+Default credentials: `admin` / `admin` (set `AUTH_USERNAME`/`AUTH_PASSWORD` in `.env`)
+
+## Development
+
+### Backend
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+
+export DATABASE_URL=postgresql://pingouin:pingouin_dev@localhost:5432/pingouin
+flask --app app db upgrade
+flask --app app run --reload
+```
+
+### Frontend
+
+```bash
+cd frontend && npm install && npm run dev
+```
+
+## Testing
+
+### Backend (pytest)
+
+```bash
+# Create test database first:
+# docker compose exec db createdb -U pingouin pingouin_test
+cd backend && pytest
+```
+
+### Frontend unit tests (Vitest)
+
+```bash
+cd frontend && npm test
+```
+
+### E2E tests (Playwright)
+
+```bash
+docker compose up -d
+docker compose exec backend flask --app app db upgrade
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+## Environment Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `AUTH_USERNAME` | `admin` | Login username |
+| `AUTH_PASSWORD` | `admin` | Login password — **change this!** |
+| `JWT_SECRET_KEY` | dev default | JWT signing secret — **change this!** |
+| `DATABASE_URL` | — | PostgreSQL connection string |
+| `MAIL_SERVER` | `mailhog` | SMTP host |
+| `MAIL_PORT` | `1025` | SMTP port |
+| `MAIL_USE_TLS` | `false` | Enable TLS |
+| `RECAP_EMAIL_TO` | `admin@localhost` | Daily recap recipient |
+| `RECAP_HOUR` | `8` | Hour (UTC) to send recap |
+| `RECAP_MINUTE` | `0` | Minute to send recap |
+
+## Makefile
+
+```
+make up               # Start docker compose
+make down             # Stop
+make migrate          # Run DB migrations
+make test-backend     # pytest
+make test-frontend    # vitest
+make test-e2e         # Playwright
+make shell-backend    # bash into backend
+make shell-db         # psql into database
+```
+
+## Getting started (original)
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
