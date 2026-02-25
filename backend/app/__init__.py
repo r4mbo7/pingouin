@@ -4,7 +4,7 @@ from flask import Flask
 from flask_cors import CORS
 
 from .config import config_by_name
-from .extensions import db, jwt, mail, migrate, scheduler
+from .extensions import apscheduler, db, jwt, mail, migrate
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -35,6 +35,6 @@ def create_app(config_name: str | None = None) -> Flask:
     if not app.config.get("TESTING"):
         from .scheduler.jobs import start_scheduler
 
-        start_scheduler(app, scheduler)
+        start_scheduler(app, apscheduler)
 
     return app
