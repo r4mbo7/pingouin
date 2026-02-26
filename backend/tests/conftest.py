@@ -21,10 +21,14 @@ def client(app):
 @pytest.fixture(scope="function", autouse=True)
 def clean_db(app):
     yield
-    with app.app_context():
-        for table in reversed(_db.metadata.sorted_tables):
-            _db.session.execute(table.delete())
-        _db.session.commit()
+    # Remove the session from the test (closes its connection via NullPool).
+    # Without this, the session's open transaction holds an AccessShareLock that
+    # blocks subsequent DELETE/DROP TABLE operations via PostgreSQL's lock queue.
+    _db.session.remove()
+    for table in reversed(_db.metadata.sorted_tables):
+        _db.session.execute(table.delete())
+    _db.session.commit()
+    _db.session.remove()
 
 
 @pytest.fixture(scope="function")
