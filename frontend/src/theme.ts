@@ -35,7 +35,9 @@ const theme = createTheme({
       },
     },
   },
-  cssVariables: true,
+  cssVariables: {
+    colorSchemeSelector: 'class'
+  },
   typography: {
     fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
   },
