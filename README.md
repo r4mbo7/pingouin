@@ -7,7 +7,7 @@ Self-hosted uptime monitor. Probes your services every minute, shows a public st
 - Public status page — shareable, no login required (`/public`)
 - Per-minute HTTP probes with 24h/48h uptime bar charts
 - Daily email recap via any SMTP server
-- Automatic data retention (configurable, default 3 days)
+- Automatic data retention (configurable, default 8 days)
 - Single-user auth (username + password via env vars)
 - Self-hosted with Docker
 
@@ -33,16 +33,21 @@ Default credentials: `admin` / `admin` — change `AUTH_USERNAME`/`AUTH_PASSWORD
 
 Uses a separate compose file with nginx serving the built frontend and proxying `/api/` to the backend.
 
-> **SMTP**: MailHog is dev-only. In production you must configure `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, and `MAIL_PASSWORD` to point to a real SMTP server (e.g., Mailgun, SMTP2GO, or Gmail SMTP).
+> **⚠️ TLS required**: The stack serves HTTP on port 80. You **must** put a TLS-terminating reverse proxy in front before exposing Pingouin to the internet — without it, login credentials and session tokens travel in plaintext. Common options:
+> - **Caddy** (recommended — automatic HTTPS): `reverse_proxy localhost:80`
+> - **Cloudflare Tunnel** — zero-config, no open ports required
+> - **Nginx** + Certbot, **Traefik** + Let's Encrypt, or any other TLS proxy
+
+> **SMTP**: MailHog is dev-only. In production configure `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_TLS`, `MAIL_USERNAME`, and `MAIL_PASSWORD` to point to a real SMTP server (e.g., Mailgun, SMTP2GO, or Gmail SMTP).
 
 ```bash
 cp .env.example .env
-# Edit .env — fill in all values including real SMTP settings
+# Edit .env — set AUTH_PASSWORD, JWT_SECRET_KEY, SMTP settings, etc.
 
 docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml exec backend flask --app app db upgrade   # Run migrations!
 
-# App available at http://your-server (port 80)
+# Pingouin is now on http://your-server:80 — put your TLS proxy in front of it
 ```
 
 ## Environment Variables
@@ -63,7 +68,7 @@ docker compose -f docker-compose.prod.yml exec backend flask --app app db upgrad
 | `RECAP_EMAIL_TO` | `admin@localhost` | Daily recap recipient |
 | `RECAP_HOUR` | `8` | Hour (server local time) to send recap |
 | `RECAP_MINUTE` | `0` | Minute to send recap |
-| `PROBE_RESULT_RETENTION_DAYS` | `3` | Days of probe history to retain |
+| `PROBE_RESULT_RETENTION_DAYS` | `8` | Days of probe history to retain (must cover your longest history window) |
 
 ## Development
 
