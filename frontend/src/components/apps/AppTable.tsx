@@ -61,12 +61,12 @@ export default function AppTable({ apps, onEdit, onDelete }: AppTableProps) {
               <TableCell>{dayjs(app.created_at).format('MMM D, YYYY')}</TableCell>
               <TableCell align="right">
                 <Tooltip title="Edit">
-                  <IconButton size="small" onClick={() => onEdit(app)}>
+                  <IconButton size="small" aria-label="Edit" onClick={() => onEdit(app)}>
                     <EditIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
                 <Tooltip title="Delete">
-                  <IconButton size="small" color="error" onClick={() => onDelete(app)}>
+                  <IconButton size="small" aria-label="Delete" color="error" onClick={() => onDelete(app)}>
                     <DeleteIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>

@@ -24,7 +24,7 @@ test.describe('Login flow', () => {
     await page.getByTestId('password-input').fill('admin')
     await page.getByRole('button', { name: /sign in/i }).click()
     await expect(page).toHaveURL('/dashboard')
-    await expect(page.getByText('Dashboard')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
   })
 
   test('persists session after page refresh', async ({ page }) => {

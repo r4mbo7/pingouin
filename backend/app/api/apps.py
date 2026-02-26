@@ -1,3 +1,4 @@
+import os
 import re
 
 from flask import Blueprint, jsonify, request
@@ -94,6 +95,16 @@ def update_app(app_id):
 
     db.session.commit()
     return jsonify({"app": app.to_dict()}), 200
+
+
+@apps_bp.delete("/")
+@jwt_required()
+def delete_all_apps():
+    if os.environ.get("FLASK_ENV") == "production":
+        return jsonify({"error": "Not available in production"}), 403
+    App.query.delete()
+    db.session.commit()
+    return "", 204
 
 
 @apps_bp.delete("/<uuid:app_id>")
