@@ -63,7 +63,6 @@ export default function LoginPage() {
               fullWidth
               required
               autoFocus
-              name="username"
               inputProps={{ 'data-testid': 'username-input' }}
               {...register('username', { required: 'Username is required' })}
               error={!!errors.username}
@@ -75,7 +74,6 @@ export default function LoginPage() {
               type="password"
               fullWidth
               required
-              name="password"
               inputProps={{ 'data-testid': 'password-input' }}
               {...register('password', { required: 'Password is required' })}
               error={!!errors.password}

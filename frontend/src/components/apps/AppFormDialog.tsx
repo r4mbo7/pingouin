@@ -9,7 +9,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 import TextField from '@mui/material/TextField'
 import Alert from '@mui/material/Alert'
-import type { App, AppCreate, AppUpdate } from '../../types/app'
+import type { App } from '../../types/app'
 import { useCreateApp, useUpdateApp } from '../../hooks/useApps'
 
 interface AppFormDialogProps {
