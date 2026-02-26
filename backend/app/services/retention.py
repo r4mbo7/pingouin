@@ -6,7 +6,7 @@ from app.models.probe_result import ProbeResult
 
 
 def delete_old_probe_results():
-    days = int(os.environ.get("PROBE_RESULT_RETENTION_DAYS", 3))
+    days = int(os.environ.get("PROBE_RESULT_RETENTION_DAYS", 8))
     # Use timezone-aware datetime to match DateTime(timezone=True) column
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     # Bulk DELETE bypasses ORM session — safe since ProbeResult has no dependent child models.

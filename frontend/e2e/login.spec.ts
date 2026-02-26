@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('Login flow', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.evaluate(() => localStorage.clear())
-  })
+  // test.beforeEach(async ({ page }) => {
+  //   await page.evaluate(() => localStorage.clear())
+  // })
 
   test('redirects unauthenticated user to login', async ({ page }) => {
     await page.goto('/dashboard')

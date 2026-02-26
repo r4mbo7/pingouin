@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
-async function login(page: any) {
+async function login(page: Page) {
   await page.goto('/login')
   await page.getByTestId('username-input').fill('admin')
   await page.getByTestId('password-input').fill('admin')

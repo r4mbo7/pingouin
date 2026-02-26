@@ -1,8 +1,8 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 test.use({ storageState: { cookies: [], origins: [] } })
 
-async function loginAndGoToApps(page: any) {
+async function loginAndGoToApps(page: Page) {
   await page.goto('/login')
   await page.getByTestId('username-input').fill('admin')
   await page.getByTestId('password-input').fill('admin')

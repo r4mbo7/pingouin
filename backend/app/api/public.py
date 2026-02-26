@@ -60,7 +60,7 @@ def get_public_status():
             # url intentionally omitted — do not expose internal URLs
             "current_status": current_status,
             "uptime_24h_pct": round(uptime_pct, 2) if uptime_pct is not None else None,
-            "last_probed_at": latest.probed_at.isoformat() + "Z" if latest else None,
+            "last_probed_at": latest.probed_at.isoformat().replace("+00:00", "Z") if latest else None,
         })
         total += 1
 
