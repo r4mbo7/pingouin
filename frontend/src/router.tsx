@@ -3,12 +3,17 @@ import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import AppsPage from './pages/AppsPage'
 import StatusPage from './pages/StatusPage'
+import PublicPage from './pages/PublicPage'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 
 const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    path: '/public',
+    element: <PublicPage />,
   },
   {
     path: '/dashboard',

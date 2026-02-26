@@ -1,0 +1,58 @@
+# Production compose file — use with: docker compose -f docker-compose.prod.yml up -d
+# Copy .env.example to .env and fill in all values before running.
+# MailHog is intentionally absent — configure MAIL_* vars to point to a real SMTP server.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: pingouin
+      POSTGRES_USER: pingouin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pingouin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FLASK_ENV: production
+      DATABASE_URL: postgresql://pingouin:${POSTGRES_PASSWORD}@db:5432/pingouin
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      AUTH_USERNAME: ${AUTH_USERNAME}
+      AUTH_PASSWORD: ${AUTH_PASSWORD}
+      MAIL_SERVER: ${MAIL_SERVER}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USE_TLS: ${MAIL_USE_TLS:-true}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER}
+      RECAP_EMAIL_TO: ${RECAP_EMAIL_TO}
+      RECAP_HOUR: ${RECAP_HOUR:-8}
+      RECAP_MINUTE: ${RECAP_MINUTE:-0}
+      PROBE_RESULT_RETENTION_DAYS: ${PROBE_RESULT_RETENTION_DAYS:-3}
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_BASE_URL: /api/v1   # relative path — nginx proxies /api/ to backend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  pgdata:

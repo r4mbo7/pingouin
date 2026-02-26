@@ -16,6 +16,13 @@ def daily_recap_job(app):
         send_daily_recap()
 
 
+def retention_job(app):
+    from app.services.retention import delete_old_probe_results
+
+    with app.app_context():
+        delete_old_probe_results()
+
+
 def start_scheduler(flask_app, scheduler):
     scheduler.add_job(
         func=probe_all_apps_job,
@@ -34,6 +41,15 @@ def start_scheduler(flask_app, scheduler):
         trigger=CronTrigger(hour=recap_hour, minute=recap_minute),
         id="daily_recap",
         replace_existing=True,
+    )
+
+    scheduler.add_job(
+        func=retention_job,
+        args=[flask_app],
+        trigger=CronTrigger(hour=3, minute=0),
+        id="data_retention",
+        replace_existing=True,
+        max_instances=1,
     )
 
     scheduler.start()

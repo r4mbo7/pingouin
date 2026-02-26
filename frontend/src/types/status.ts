@@ -35,3 +35,16 @@ export interface StatusSummary {
   apps_unknown: number
   overall_uptime_pct: number | null
 }
+
+export interface PublicAppStatus {
+  id: string
+  name: string
+  current_status: AppCurrentStatus
+  uptime_24h_pct: number | null
+  last_probed_at: string | null
+}
+
+export interface PublicStatusResponse {
+  apps: PublicAppStatus[]
+  summary: StatusSummary
+}
