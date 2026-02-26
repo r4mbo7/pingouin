@@ -39,7 +39,7 @@ export default function LoginPage() {
       alignItems="center"
       justifyContent="center"
       minHeight="100vh"
-      bgcolor="grey.100"
+      bgcolor="background.default"
     >
       <Card sx={{ maxWidth: 380, width: '100%', mx: 2 }}>
         <CardContent sx={{ p: 4 }}>

@@ -6,6 +6,7 @@ import IconButton from '@mui/material/IconButton'
 import Toolbar from '@mui/material/Toolbar'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import DarkModeToggle from './DarkModeToggle'
 
 interface NavBarProps {
   onMenuClick: () => void
@@ -28,8 +29,9 @@ export default function NavBar({ onMenuClick, onLogout }: NavBarProps) {
         <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 700 }}>
           Pingouin
         </Typography>
+        <DarkModeToggle />
         <Tooltip title="Logout">
-          <IconButton color="inherit" onClick={onLogout}>
+          <IconButton color="inherit" aria-label="Logout" onClick={onLogout}>
             <LogoutIcon />
           </IconButton>
         </Tooltip>

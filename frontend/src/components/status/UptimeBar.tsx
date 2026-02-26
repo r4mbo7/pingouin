@@ -8,8 +8,8 @@ interface UptimeBarProps {
 }
 
 function slotColor(slot: UptimeSlot): string {
-  if (slot.is_success === null) return '#e0e0e0'
-  return slot.is_success ? '#4caf50' : '#f44336'
+  if (slot.is_success === null) return 'action.disabledBackground'
+  return slot.is_success ? 'success.main' : 'error.main'
 }
 
 function tooltipContent(slot: UptimeSlot): string {

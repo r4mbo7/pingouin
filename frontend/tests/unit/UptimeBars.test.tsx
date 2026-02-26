@@ -25,21 +25,21 @@ describe('UptimeBars', () => {
     const slots = [makeSlot({ is_success: true })]
     render(<UptimeBars slots={slots} />)
     const bar = screen.getByTestId('uptime-bar')
-    expect(bar).toHaveStyle({ backgroundColor: '#4caf50' })
+    expect(bar).toHaveAttribute('data-success', 'true')
   })
 
   it('renders red bars for failed slots', () => {
     const slots = [makeSlot({ is_success: false, status_code: 500, response_time_ms: null })]
     render(<UptimeBars slots={slots} />)
     const bar = screen.getByTestId('uptime-bar')
-    expect(bar).toHaveStyle({ backgroundColor: '#f44336' })
+    expect(bar).toHaveAttribute('data-success', 'false')
   })
 
   it('renders gray bars for null (no data) slots', () => {
     const slots = [makeSlot({ is_success: null, status_code: null, response_time_ms: null })]
     render(<UptimeBars slots={slots} />)
     const bar = screen.getByTestId('uptime-bar')
-    expect(bar).toHaveStyle({ backgroundColor: '#e0e0e0' })
+    expect(bar).not.toHaveAttribute('data-success')
   })
 
   it('renders 2880 slots without crashing', () => {
@@ -51,7 +51,7 @@ describe('UptimeBars', () => {
     expect(bars).toHaveLength(2880)
   })
 
-  it('renders mixed slots with correct colors', () => {
+  it('renders mixed slots with correct states', () => {
     const slots = [
       makeSlot({ is_success: true }),
       makeSlot({ is_success: false, status_code: null, response_time_ms: null }),
@@ -59,8 +59,8 @@ describe('UptimeBars', () => {
     ]
     render(<UptimeBars slots={slots} />)
     const bars = screen.getAllByTestId('uptime-bar')
-    expect(bars[0]).toHaveStyle({ backgroundColor: '#4caf50' })
-    expect(bars[1]).toHaveStyle({ backgroundColor: '#f44336' })
-    expect(bars[2]).toHaveStyle({ backgroundColor: '#e0e0e0' })
+    expect(bars[0]).toHaveAttribute('data-success', 'true')
+    expect(bars[1]).toHaveAttribute('data-success', 'false')
+    expect(bars[2]).not.toHaveAttribute('data-success')
   })
 })

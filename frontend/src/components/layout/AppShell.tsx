@@ -86,7 +86,7 @@ export default function AppShell({ children }: AppShellProps) {
           p: 3,
           width: { sm: `calc(100% - ${DRAWER_WIDTH}px)` },
           minHeight: '100vh',
-          bgcolor: 'grey.50',
+          bgcolor: 'background.default',
         }}
       >
         <Toolbar />
