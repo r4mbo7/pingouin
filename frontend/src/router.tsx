@@ -17,7 +17,7 @@ const router = createBrowserRouter([
     element: <PublicPage />,
   },
   {
-    path: '/status/:appId',
+    path: '/public/status/:appId',
     element: <PublicAppPage />,
   },
   {

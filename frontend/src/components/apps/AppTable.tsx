@@ -63,7 +63,7 @@ export default function AppTable({ apps, onEdit, onDelete }: AppTableProps) {
               <TableCell>{dayjs(app.created_at).format('MMM D, YYYY')}</TableCell>
               <TableCell align="right">
                 <Tooltip title="View status">
-                  <IconButton component={RouterLink} to={`/status/${app.id}`} size="small" aria-label="View status">
+                  <IconButton component={RouterLink} to={`/public/status/${app.id}`} size="small" aria-label="View status">
                     <VisibilityIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>

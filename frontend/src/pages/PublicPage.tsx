@@ -28,7 +28,7 @@ function PublicAppCard({ app, hours }: { app: PublicAppStatus; hours: number }) 
     <Card sx={{ mb: 3 }}>
       <CardContent>
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1} flexWrap="wrap" gap={1}>
-          <Link component={RouterLink} to={`/status/${app.id}`} underline="hover" color="inherit">
+          <Link component={RouterLink} to={`/public/status/${app.id}`} underline="hover" color="inherit">
             <Typography fontWeight={700} variant="h6">
               {app.name}
             </Typography>
