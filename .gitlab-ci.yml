@@ -107,9 +107,9 @@ test:e2e:
     - docker-compose --version
   script:
     - echo "Starting services..."
-    - docker-compose up -d
+    - docker-compose -f docker-compose.yml -f docker-compose.ci.yml up -d --build
     - echo "Waiting for frontend to be ready..."
-    - timeout 120 sh -c 'until curl -sf http://docker:5173 > /dev/null 2>&1; do sleep 2; done'
+    - timeout 120 sh -c 'until curl -sf http://docker:5173 > /dev/null 2>&1; do sleep 2; done' || (docker-compose logs && exit 1)
     - echo "Frontend is up. Checking service status..."
     - docker-compose ps
     - echo "Installing dependencies..."
@@ -118,7 +118,7 @@ test:e2e:
     - npx playwright test
   after_script:
     - echo "Cleaning up..."
-    - docker-compose down -v || true
+    - docker-compose -f docker-compose.yml -f docker-compose.ci.yml down -v || true
   artifacts:
     when: always
     paths:
