@@ -1,6 +1,5 @@
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
-import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
 import type { Incident, UptimeSlot } from '../../types/status'
 import UptimeBar from './UptimeBar'
