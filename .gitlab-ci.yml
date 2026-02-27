@@ -83,3 +83,55 @@ build:frontend:
   rules:
     - changes:
         - frontend/**/*
+
+# End-to-end tests
+test:e2e:
+  stage: test
+  image: docker:24.0.7
+  services:
+    - docker:24.0.7-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+    PLAYWRIGHT_BASE_URL: "http://frontend:5173"
+    API_BASE_URL: "http://backend:5000/api/v1"
+    AUTH_USERNAME: "admin"
+    AUTH_PASSWORD: "admin"
+    POSTGRES_PASSWORD: "pingouin_dev"
+  before_script:
+    - apk add --no-cache docker-cli-compose bash curl
+    - docker --version
+    - docker-compose --version
+  script:
+    - echo "Starting services..."
+    - docker-compose up -d
+    - echo "Waiting for services to become ready (30s timeout)..."
+    - for i in {1..6}; do
+    -   if docker-compose ps | grep -E 'backend.*healthy|frontend.*healthy'; then
+    -     echo "Services are ready!"
+    -     break
+    -   fi
+    -   sleep 5
+    -   echo "Waiting... ($((i*5))s/30s)"
+    - done
+    - echo "Installing Playwright browsers..."
+    - cd frontend && npm ci && npx playwright install --with-deps
+    - echo "Running e2e tests..."
+    - npx playwright test
+  after_script:
+    - echo "Cleaning up..."
+    - docker-compose down -v || true
+  artifacts:
+    when: always
+    paths:
+      - frontend/playwright-report/
+      - frontend/test-results/
+    expire_in: 1 week
+  rules:
+    - changes:
+        - frontend/**/*
+        - backend/**/*
+        - docker-compose.yml
+        - .gitlab-ci.yml

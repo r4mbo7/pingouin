@@ -48,7 +48,7 @@ services:
       - "5000:5000"
     volumes:
       - ./backend:/app
-    command: flask --app app run --host=0.0.0.0 --reload
+    command: sh -c "flask db upgrade && flask --app app run --host=0.0.0.0 --reload"
 
   frontend:
     build:
