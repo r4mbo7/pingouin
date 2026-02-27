@@ -101,9 +101,11 @@ test:e2e:
     AUTH_PASSWORD: "admin"
     POSTGRES_PASSWORD: "pingouin_dev"
   before_script:
-    - apk add --no-cache docker-cli-compose bash curl
+    - apk add --no-cache docker-cli-compose bash curl nodejs npm
     - docker --version
     - docker-compose --version
+    - node --version
+    - npm --version
   script:
     - echo "Starting services..."
     - docker-compose up -d
