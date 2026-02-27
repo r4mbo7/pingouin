@@ -15,13 +15,12 @@ import StatusBadge from '../components/status/StatusBadge'
 import UptimeBars from '../components/status/UptimeBars'
 import { usePublicAppSummary, usePublicHistory, usePublicIncidents } from '../hooks/usePublicStatus'
 
-export default function PublicAppPage() {
-  const { appId } = useParams<{ appId: string }>()
+function PublicAppPageInner({ appId }: { appId: string }) {
   const [hours, setHours] = useState<number>(24)
 
-  const { data: appData, isLoading: summaryLoading, isSuccess: summaryOk, isError: summaryError } = usePublicAppSummary(appId!)
-  const { data: history, isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = usePublicHistory(appId!, hours, { enabled: summaryOk })
-  const { data: incidents } = usePublicIncidents(appId!, hours, { enabled: summaryOk })
+  const { data: appData, isLoading: summaryLoading, isSuccess: summaryOk, isError: summaryError } = usePublicAppSummary(appId)
+  const { data: history, isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = usePublicHistory(appId, hours, { enabled: summaryOk })
+  const { data: incidents } = usePublicIncidents(appId, hours, { enabled: summaryOk })
 
   useEffect(() => {
     if (summaryOk && appData) {
@@ -99,4 +98,10 @@ export default function PublicAppPage() {
       )}
     </Container>
   )
+}
+
+export default function PublicAppPage() {
+  const { appId } = useParams<{ appId: string }>()
+  if (!appId) return null
+  return <PublicAppPageInner appId={appId} />
 }
