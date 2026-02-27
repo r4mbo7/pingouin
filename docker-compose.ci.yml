@@ -1,0 +1,8 @@
+# CI override: drop bind-mount volume overrides so the built images are used as-is.
+# In dind, the host paths (./backend, ./frontend) are not accessible to the Docker daemon,
+# so the mounts would be empty and services would crash.
+services:
+  backend:
+    volumes: []
+  frontend:
+    volumes: []
