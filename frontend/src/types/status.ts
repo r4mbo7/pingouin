@@ -36,7 +36,6 @@ export interface AppHistory {
   slots: UptimeSlot[]
   uptime_pct: number | null
   total_slots: number
-  successful_slots: number
 }
 
 export interface StatusSummary {

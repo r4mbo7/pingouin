@@ -107,7 +107,7 @@ def get_summary():
 @status_bp.get("/<uuid:app_id>/history")
 @jwt_required()
 def get_history(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
 
@@ -141,7 +141,7 @@ def get_history(app_id):
 
     slots = [
         {
-            "slot_start": row.slot_start.isoformat(),
+            "slot_start": row.slot_start.isoformat().replace("+00:00", "Z"),
             "probe_count": row.probe_count or 0,
             "success_count": row.success_count or 0,
             "avg_response_time_ms": int(row.avg_response_time_ms)
@@ -164,7 +164,6 @@ def get_history(app_id):
             "slots": slots,
             "uptime_pct": uptime_pct,
             "total_slots": len(slots),
-            "successful_slots": success_probes,
         }
     ), 200
 
@@ -172,7 +171,7 @@ def get_history(app_id):
 @status_bp.get("/<uuid:app_id>/incidents")
 @jwt_required()
 def get_incidents(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
 
@@ -224,8 +223,8 @@ def get_incidents(app_id):
         )
         incidents.append(
             {
-                "started_at": row.started_at.isoformat(),
-                "ended_at": row.ended_at.isoformat(),
+                "started_at": row.started_at.isoformat().replace("+00:00", "Z"),
+                "ended_at": row.ended_at.isoformat().replace("+00:00", "Z"),
                 "ongoing": ongoing,
             }
         )

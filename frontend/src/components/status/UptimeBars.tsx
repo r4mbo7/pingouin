@@ -19,7 +19,7 @@ function groupByChunk(slots: UptimeSlot[], size = 24): UptimeSlot[][] {
 }
 
 export default function UptimeBars({ slots, incidents }: UptimeBarsProps) {
-  const rows = groupByChunk(slots, 24)
+  const rows = groupByChunk(slots)
 
   return (
     <Box>
@@ -49,14 +49,20 @@ export default function UptimeBars({ slots, incidents }: UptimeBarsProps) {
 
       {incidents.length > 0 && (
         <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-          {incidents.map((inc, i) => (
-            <Alert key={i} severity={inc.ongoing ? 'error' : 'warning'} sx={{ py: 0 }}>
-              {inc.ongoing ? 'Ongoing outage' : 'Outage'}:{' '}
-              {dayjs(inc.started_at).format('MMM D, HH:mm')}
-              {' \u2013 '}
-              {dayjs(inc.ended_at).format('HH:mm')}
-            </Alert>
-          ))}
+          {incidents.map((inc, i) => {
+            const startDay = dayjs(inc.started_at)
+            const endDay = dayjs(inc.ended_at)
+            const endFormat = endDay.isSame(startDay, 'day') ? 'HH:mm' : 'MMM D, HH:mm'
+            return (
+              <Alert key={i} severity={inc.ongoing ? 'error' : 'warning'} sx={{ py: 0 }}>
+                {inc.ongoing ? 'Ongoing outage' : 'Outage'}:{' '}
+                {startDay.format('MMM D, HH:mm')}
+                {!inc.ongoing && (
+                  <>{' \u2013 '}{endDay.format(endFormat)}</>
+                )}
+              </Alert>
+            )
+          })}
         </Box>
       )}
     </Box>

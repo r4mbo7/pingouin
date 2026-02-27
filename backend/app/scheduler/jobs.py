@@ -1,5 +1,9 @@
+import logging
+
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
+
+logger = logging.getLogger(__name__)
 
 
 def probe_all_apps_job(app):
@@ -20,7 +24,11 @@ def retention_job(app):
     from app.services.retention import delete_old_probe_results
 
     with app.app_context():
-        delete_old_probe_results()
+        try:
+            deleted = delete_old_probe_results()
+            logger.info("Data retention: deleted %d probe result(s)", deleted)
+        except Exception:
+            logger.exception("Data retention job failed")
 
 
 def start_scheduler(flask_app, scheduler):

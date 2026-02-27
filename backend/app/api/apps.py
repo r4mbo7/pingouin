@@ -62,7 +62,7 @@ def create_app():
 @apps_bp.get("/<uuid:app_id>")
 @jwt_required()
 def get_app(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
     return jsonify({"app": app.to_dict()}), 200
@@ -71,7 +71,7 @@ def get_app(app_id):
 @apps_bp.put("/<uuid:app_id>")
 @jwt_required()
 def update_app(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
 
@@ -110,7 +110,7 @@ def delete_all_apps():
 @apps_bp.delete("/<uuid:app_id>")
 @jwt_required()
 def delete_app(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
 

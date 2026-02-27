@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -16,8 +16,10 @@ import UptimeBars from '../components/status/UptimeBars'
 import { usePublicHistory, usePublicIncidents, usePublicStatus } from '../hooks/usePublicStatus'
 import type { PublicAppStatus } from '../types/status'
 
+document.title = 'Pingouin Status'
+
 function PublicAppCard({ app, hours }: { app: PublicAppStatus; hours: number }) {
-  const { data: history, isLoading } = usePublicHistory(app.id, hours)
+  const { data: history, isLoading, isError } = usePublicHistory(app.id, hours)
   const { data: incidents } = usePublicIncidents(app.id, hours)
 
   return (
@@ -41,6 +43,10 @@ function PublicAppCard({ app, hours }: { app: PublicAppStatus; hours: number }) 
         <Divider sx={{ my: 1.5 }} />
         {isLoading ? (
           <LoadingSpinner />
+        ) : isError ? (
+          <Typography variant="body2" color="text.secondary">
+            Could not load history.
+          </Typography>
         ) : history ? (
           <UptimeBars slots={history.slots} incidents={incidents?.incidents ?? []} />
         ) : null}
@@ -59,10 +65,12 @@ function SystemStatusBanner({ appsDown, appsUnknown, total }: { appsDown: number
       </Alert>
     )
   }
-  if (appsUnknown === total) {
+  if (appsUnknown > 0) {
     return (
       <Alert severity="warning" sx={{ mb: 3 }}>
-        All services have an unknown status — monitoring may not have run yet.
+        {appsUnknown === total
+          ? 'All services have an unknown status — monitoring may not have run yet.'
+          : `${appsUnknown} service${appsUnknown > 1 ? 's have' : ' has'} an unknown status.`}
       </Alert>
     )
   }
@@ -76,10 +84,6 @@ function SystemStatusBanner({ appsDown, appsUnknown, total }: { appsDown: number
 export default function PublicPage() {
   const { data, isLoading, error, refetch } = usePublicStatus()
   const [hours, setHours] = useState<number>(24)
-
-  useEffect(() => {
-    document.title = 'Pingouin Status'
-  }, [])
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
@@ -102,19 +106,20 @@ export default function PublicPage() {
       {error && <ErrorAlert message="Failed to load status" onRetry={refetch} />}
 
       {data && (
-        <SystemStatusBanner
-          appsDown={data.summary.apps_down}
-          appsUnknown={data.summary.apps_unknown}
-          total={data.summary.total_apps}
-        />
-      )}
-
-      {data && data.apps.map((app) => (
-        <PublicAppCard key={app.id} app={app} hours={hours} />
-      ))}
-
-      {data && data.apps.length === 0 && (
-        <Typography color="text.secondary">No services are being monitored yet.</Typography>
+        <>
+          <SystemStatusBanner
+            appsDown={data.summary.apps_down}
+            appsUnknown={data.summary.apps_unknown}
+            total={data.summary.total_apps}
+          />
+          {data.apps.length === 0 ? (
+            <Typography color="text.secondary">No services are being monitored yet.</Typography>
+          ) : (
+            data.apps.map((app) => (
+              <PublicAppCard key={app.id} app={app} hours={hours} />
+            ))
+          )}
+        </>
       )}
     </Container>
   )

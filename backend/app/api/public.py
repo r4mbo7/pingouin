@@ -52,7 +52,8 @@ def get_public_status():
     rows = db.session.execute(sql).fetchall()
 
     app_list = []
-    total = up = down = unknown = 0
+    total = len(rows)
+    up = down = unknown = 0
     uptime_pcts = []
 
     for row in rows:
@@ -83,7 +84,6 @@ def get_public_status():
                 if row.latest_probed_at else None
             ),
         })
-        total += 1
 
     overall_uptime = round(sum(uptime_pcts) / len(uptime_pcts), 2) if uptime_pcts else None
 
@@ -102,7 +102,7 @@ def get_public_status():
 @public_bp.get("/status/<uuid:app_id>/history")
 def get_public_history(app_id):
     """Unauthenticated history endpoint — mirrors the private history endpoint."""
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app or not app.is_active:
         return jsonify({"error": "App not found"}), 404
 
@@ -136,7 +136,7 @@ def get_public_history(app_id):
 
     slots = [
         {
-            "slot_start": row.slot_start.isoformat(),
+            "slot_start": row.slot_start.isoformat().replace("+00:00", "Z"),
             "probe_count": row.probe_count or 0,
             "success_count": row.success_count or 0,
             "avg_response_time_ms": int(row.avg_response_time_ms)
@@ -159,7 +159,6 @@ def get_public_history(app_id):
             "slots": slots,
             "uptime_pct": uptime_pct,
             "total_slots": len(slots),
-            "successful_slots": success_probes,
         }
     ), 200
 
@@ -167,7 +166,7 @@ def get_public_history(app_id):
 @public_bp.get("/status/<uuid:app_id>/incidents")
 def get_public_incidents(app_id):
     """Unauthenticated incidents endpoint — returns failure runs for a monitor."""
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app or not app.is_active:
         return jsonify({"error": "App not found"}), 404
 
@@ -218,8 +217,8 @@ def get_public_incidents(app_id):
         )
         incidents.append(
             {
-                "started_at": row.started_at.isoformat(),
-                "ended_at": row.ended_at.isoformat(),
+                "started_at": row.started_at.isoformat().replace("+00:00", "Z"),
+                "ended_at": row.ended_at.isoformat().replace("+00:00", "Z"),
                 "ongoing": ongoing,
             }
         )

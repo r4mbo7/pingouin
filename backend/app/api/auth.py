@@ -1,3 +1,5 @@
+import hmac
+
 from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import create_access_token
 
@@ -13,10 +15,9 @@ def login():
     if not username or not password:
         return jsonify({"error": "username and password are required"}), 400
 
-    if (
-        username != current_app.config["AUTH_USERNAME"]
-        or password != current_app.config["AUTH_PASSWORD"]
-    ):
+    valid = hmac.compare_digest(username, current_app.config["AUTH_USERNAME"]) and \
+            hmac.compare_digest(password, current_app.config["AUTH_PASSWORD"])
+    if not valid:
         return jsonify({"error": "Invalid credentials"}), 401
 
     access_token = create_access_token(identity=username)
