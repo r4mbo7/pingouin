@@ -10,7 +10,7 @@ interface UptimeBarsProps {
   incidents: Incident[]
 }
 
-function groupByChunk(slots: UptimeSlot[], size = 24): UptimeSlot[][] {
+function groupByChunk(slots: UptimeSlot[], size = 49): UptimeSlot[][] {
   const groups: UptimeSlot[][] = []
   for (let i = 0; i < slots.length; i += size) {
     groups.push(slots.slice(i, i + size))
@@ -23,21 +23,12 @@ export default function UptimeBars({ slots, incidents }: UptimeBarsProps) {
 
   return (
     <Box>
-      {rows.map((row, rowIndex) => {
-        const label = row[0]
-          ? dayjs(row[0].slot_start).format('MMM D')
-          : ''
+      {rows.reverse().map((row, rowIndex) => {
         return (
           <Box
             key={rowIndex}
             sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}
           >
-            <Typography
-              variant="caption"
-              sx={{ minWidth: 56, color: 'text.secondary', flexShrink: 0 }}
-            >
-              {label}
-            </Typography>
             <Box sx={{ display: 'flex', gap: '2px', flexWrap: 'nowrap' }}>
               {row.map((slot, slotIndex) => (
                 <UptimeBar key={slotIndex} slot={slot} />
