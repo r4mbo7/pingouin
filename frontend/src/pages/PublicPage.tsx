@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link as RouterLink } from 'react-router-dom'
 import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Card from '@mui/material/Card'
@@ -6,6 +7,7 @@ import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
 import Container from '@mui/material/Container'
 import Divider from '@mui/material/Divider'
+import Link from '@mui/material/Link'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Typography from '@mui/material/Typography'
@@ -26,9 +28,11 @@ function PublicAppCard({ app, hours }: { app: PublicAppStatus; hours: number }) 
     <Card sx={{ mb: 3 }}>
       <CardContent>
         <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={1} flexWrap="wrap" gap={1}>
-          <Typography fontWeight={700} variant="h6">
-            {app.name}
-          </Typography>
+          <Link component={RouterLink} to={`/status/${app.id}`} underline="hover" color="inherit">
+            <Typography fontWeight={700} variant="h6">
+              {app.name}
+            </Typography>
+          </Link>
           <Box display="flex" alignItems="center" gap={1}>
             {history?.uptime_pct != null && (
               <Chip

@@ -119,6 +119,83 @@ def test_public_status_summary(client, app):
     assert summary["overall_uptime_pct"] == 50.0
 
 
+# --- /api/v1/public/status/<id> (single-app summary) ---
+
+
+def test_public_app_status_requires_no_auth(client, app):
+    with app.app_context():
+        a = make_app()
+        db.session.add(a)
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}")
+    assert response.status_code == 200
+
+
+def test_public_app_status_returns_expected_fields(client, app):
+    with app.app_context():
+        a = make_app()
+        db.session.add(a)
+        db.session.flush()
+        db.session.add(make_probe(a.id, is_success=True))
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}")
+    data = response.get_json()
+    assert data["id"] == app_id
+    assert data["name"] == "Public App"
+    assert data["current_status"] == "up"
+    assert data["uptime_24h_pct"] == 100.0
+    assert data["last_probed_at"] is not None
+    assert "url" not in data
+
+
+def test_public_app_status_down(client, app):
+    with app.app_context():
+        a = make_app()
+        db.session.add(a)
+        db.session.flush()
+        db.session.add(make_probe(a.id, is_success=False))
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}")
+    data = response.get_json()
+    assert data["current_status"] == "down"
+
+
+def test_public_app_status_unknown_no_probes(client, app):
+    with app.app_context():
+        a = make_app()
+        db.session.add(a)
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}")
+    data = response.get_json()
+    assert data["current_status"] == "unknown"
+    assert data["uptime_24h_pct"] is None
+    assert data["last_probed_at"] is None
+
+
+def test_public_app_status_inactive_returns_404(client, app):
+    with app.app_context():
+        a = make_app(is_active=False)
+        db.session.add(a)
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}")
+    assert response.status_code == 404
+
+
+def test_public_app_status_unknown_id_returns_404(client):
+    response = client.get(f"/api/v1/public/status/{uuid.uuid4()}")
+    assert response.status_code == 404
+
+
 # --- /api/v1/public/status/<id>/history ---
 
 def test_public_history_requires_no_auth(client, app):

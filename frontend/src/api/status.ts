@@ -44,3 +44,8 @@ export async function fetchPublicIncidents(appId: string, hours = 24): Promise<A
   })
   return response.data
 }
+
+export async function fetchPublicAppSummary(appId: string): Promise<PublicAppStatus> {
+  const response = await publicClient.get<PublicAppStatus>(`/public/status/${appId}`)
+  return response.data
+}

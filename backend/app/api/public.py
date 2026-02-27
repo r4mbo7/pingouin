@@ -99,6 +99,71 @@ def get_public_status():
     })
 
 
+@public_bp.get("/status/<uuid:app_id>")
+def get_public_app_status(app_id):
+    """Unauthenticated single-app status endpoint — returns current status and 24h uptime.
+    URL field is stripped to avoid exposing internal URLs.
+    Returns 404 for unknown or inactive apps.
+    """
+    app = db.session.get(App, app_id)
+    if not app or not app.is_active:
+        return jsonify({"error": "App not found"}), 404
+
+    sql = text(
+        """
+        WITH latest AS (
+            SELECT DISTINCT ON (app_id)
+                app_id,
+                is_success,
+                probed_at
+            FROM probe_results
+            WHERE app_id = :app_id
+            ORDER BY app_id, probed_at DESC
+        ),
+        agg AS (
+            SELECT
+                COUNT(*)                                   AS total_24h,
+                COUNT(*) FILTER (WHERE is_success IS TRUE) AS success_24h
+            FROM probe_results
+            WHERE app_id = :app_id
+              AND probed_at >= NOW() - INTERVAL '24 hours'
+        )
+        SELECT
+            l.is_success  AS latest_is_success,
+            l.probed_at   AS latest_probed_at,
+            COALESCE(agg.total_24h,   0) AS total_24h,
+            COALESCE(agg.success_24h, 0) AS success_24h
+        FROM agg
+        LEFT JOIN latest l ON l.app_id = :app_id
+        """
+    )
+
+    row = db.session.execute(sql, {"app_id": str(app_id)}).fetchone()
+
+    if row is None or row.latest_is_success is None:
+        current_status = "unknown"
+    elif row.latest_is_success:
+        current_status = "up"
+    else:
+        current_status = "down"
+
+    uptime_pct = (
+        round(row.success_24h / row.total_24h * 100, 2) if row and row.total_24h > 0 else None
+    )
+
+    return jsonify({
+        "id": str(app.id),
+        "name": app.name,
+        # url intentionally omitted — do not expose internal URLs
+        "current_status": current_status,
+        "uptime_24h_pct": uptime_pct,
+        "last_probed_at": (
+            row.latest_probed_at.isoformat().replace("+00:00", "Z")
+            if row and row.latest_probed_at else None
+        ),
+    })
+
+
 @public_bp.get("/status/<uuid:app_id>/history")
 def get_public_history(app_id):
     """Unauthenticated history endpoint — mirrors the private history endpoint."""

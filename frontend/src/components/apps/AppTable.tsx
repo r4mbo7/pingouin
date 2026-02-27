@@ -1,5 +1,6 @@
-import EditIcon from '@mui/icons-material/Edit'
 import DeleteIcon from '@mui/icons-material/Delete'
+import EditIcon from '@mui/icons-material/Edit'
+import VisibilityIcon from '@mui/icons-material/Visibility'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import Link from '@mui/material/Link'
@@ -13,6 +14,7 @@ import TableRow from '@mui/material/TableRow'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
+import { Link as RouterLink } from 'react-router-dom'
 import type { App } from '../../types/app'
 
 interface AppTableProps {
@@ -60,6 +62,11 @@ export default function AppTable({ apps, onEdit, onDelete }: AppTableProps) {
               </TableCell>
               <TableCell>{dayjs(app.created_at).format('MMM D, YYYY')}</TableCell>
               <TableCell align="right">
+                <Tooltip title="View status">
+                  <IconButton component={RouterLink} to={`/status/${app.id}`} size="small" aria-label="View status">
+                    <VisibilityIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 <Tooltip title="Edit">
                   <IconButton size="small" aria-label="Edit" onClick={() => onEdit(app)}>
                     <EditIcon fontSize="small" />

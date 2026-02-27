@@ -1,7 +1,7 @@
 ---
 title: "feat: Per-app public status page"
 type: feat
-status: active
+status: completed
 date: 2026-02-27
 ---
 
@@ -70,37 +70,37 @@ New summary endpoint polled every 30 s (matching the list endpoint). History and
 
 ### Backend
 
-- [ ] `GET /api/v1/public/status/<uuid:app_id>` returns `{id, name, current_status, uptime_24h_pct, last_probed_at}` with HTTP 200 for a known active app
-- [ ] Returns 404 `{"error": "App not found"}` for an unknown UUID or an inactive app
-- [ ] No `url` field is present in the response
-- [ ] Endpoint requires no authentication (no `@jwt_required`)
-- [ ] Tests in `backend/tests/test_public_api.py` cover: happy path, unknown UUID, inactive app
+- [x] `GET /api/v1/public/status/<uuid:app_id>` returns `{id, name, current_status, uptime_24h_pct, last_probed_at}` with HTTP 200 for a known active app
+- [x] Returns 404 `{"error": "App not found"}` for an unknown UUID or an inactive app
+- [x] No `url` field is present in the response
+- [x] Endpoint requires no authentication (no `@jwt_required`)
+- [x] Tests in `backend/tests/test_public_api.py` cover: happy path, unknown UUID, inactive app
 
 ### Frontend — Routing
 
-- [ ] Route `/status/:appId` is present in `router.tsx` without `ProtectedRoute`
-- [ ] Navigating directly to `/status/<valid-uuid>` renders `PublicAppPage` (no redirect to login)
-- [ ] Navigating to `/status/<unknown-uuid>` renders "Monitor not found" — does not redirect
+- [x] Route `/status/:appId` is present in `router.tsx` without `ProtectedRoute`
+- [x] Navigating directly to `/status/<valid-uuid>` renders `PublicAppPage` (no redirect to login)
+- [x] Navigating to `/status/<unknown-uuid>` renders "Monitor not found" — does not redirect
 
 ### Frontend — `PublicAppPage`
 
-- [ ] Shows app name as a heading
-- [ ] Shows current status badge (up/down)
-- [ ] Shows uptime percentage for the selected hours window
-- [ ] Shows `UptimeBars` with history slots for the selected window
-- [ ] Shows incidents list via existing `UptimeBars` incident alert rendering
-- [ ] Includes a "← All services" link to `/public`
-- [ ] Includes 24h / 48h hours toggle; default is 24h
-- [ ] Sets `document.title` correctly on load, after data load, and on error
-- [ ] Loading state is shown while API calls are in flight
-- [ ] Error / 404 state shows styled "Monitor not found" message
-- [ ] History and incidents queries are only enabled after summary query succeeds
-- [ ] Summary query refetches every 30 s; history and incidents every 60 s
+- [x] Shows app name as a heading
+- [x] Shows current status badge (up/down)
+- [x] Shows uptime percentage for the selected hours window
+- [x] Shows `UptimeBars` with history slots for the selected window
+- [x] Shows incidents list via existing `UptimeBars` incident alert rendering
+- [x] Includes a "← All services" link to `/public`
+- [x] Includes 24h / 48h hours toggle; default is 24h
+- [x] Sets `document.title` correctly on load, after data load, and on error
+- [x] Loading state is shown while API calls are in flight
+- [x] Error / 404 state shows styled "Monitor not found" message
+- [x] History and incidents queries are only enabled after summary query succeeds
+- [x] Summary query refetches every 30 s; history and incidents every 60 s
 
 ### Frontend — Entry points
 
-- [ ] App name in `PublicAppCard` on `/public` is a `RouterLink` to `/status/<app.id>`
-- [ ] A row in `AppTable` (on `/apps`) links to `/status/<app.id>` — either via the name cell or a dedicated "View status" icon button alongside Edit/Delete
+- [x] App name in `PublicAppCard` on `/public` is a `RouterLink` to `/status/<app.id>`
+- [x] A row in `AppTable` (on `/apps`) links to `/status/<app.id>` — either via the name cell or a dedicated "View status" icon button alongside Edit/Delete
 
 ## Files to Create / Modify
 
