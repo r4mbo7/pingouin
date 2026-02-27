@@ -95,8 +95,8 @@ test:e2e:
     DOCKER_TLS_CERTDIR: "/certs"
     DOCKER_TLS_VERIFY: "1"
     DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
-    PLAYWRIGHT_BASE_URL: "http://localhost:5173"
-    API_BASE_URL: "http://localhost:5000/api/v1"
+    PLAYWRIGHT_BASE_URL: "http://0.0.0.0:5173"
+    API_BASE_URL: "http://0.0.0.0:5000/api/v1"
     AUTH_USERNAME: "admin"
     AUTH_PASSWORD: "admin"
     POSTGRES_PASSWORD: "pingouin_dev"
@@ -109,6 +109,8 @@ test:e2e:
     - docker-compose up -d
     - echo "Waiting 5 seconds for services to become ready..."
     - sleep 5
+    - echo "Checking service status..."
+    - docker-compose ps
     - echo "Installing dependencies..."
     - cd frontend && npm ci
     - echo "Running e2e tests..."
