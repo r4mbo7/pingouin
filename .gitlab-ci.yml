@@ -89,36 +89,34 @@ test:e2e:
   stage: test
   image: mcr.microsoft.com/playwright:v1.58.2-noble
   services:
-    - docker:24.0.7-dind
+    - name: postgres:16-alpine
+      alias: postgres
   variables:
-    DOCKER_HOST: tcp://docker:2376
-    DOCKER_TLS_CERTDIR: "/certs"
-    DOCKER_TLS_VERIFY: "1"
-    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
-    PLAYWRIGHT_BASE_URL: "http://docker:5173"
-    API_BASE_URL: "http://docker:5000/api/v1"
-    VITE_API_BASE_URL: "http://docker:5000/api/v1"
-    AUTH_USERNAME: "admin"
-    AUTH_PASSWORD: "admin"
-    POSTGRES_PASSWORD: "pingouin_dev"
+    POSTGRES_DB: pingouin
+    POSTGRES_USER: pingouin
+    POSTGRES_PASSWORD: pingouin_dev
+    DATABASE_URL: postgresql://pingouin:pingouin_dev@postgres:5432/pingouin
+    JWT_SECRET_KEY: e2e-test-secret
+    AUTH_USERNAME: admin
+    AUTH_PASSWORD: admin
+    MAIL_SERVER: localhost
+    MAIL_PORT: "1025"
+    MAIL_USE_TLS: "false"
+    MAIL_DEFAULT_SENDER: pingouin@localhost
+    RECAP_EMAIL_TO: admin@localhost
+    PLAYWRIGHT_BASE_URL: "http://localhost:5173"
+    VITE_API_BASE_URL: "http://localhost:5000/api/v1"
   before_script:
-    - apt-get update && apt-get install -y python3-setuptools docker-compose
-    - docker --version
-    - docker-compose --version
+    - apt-get update && apt-get install -y --no-install-recommends curl python3-venv libpq-dev gcc
+    - python3 -m venv backend/.venv
+    - backend/.venv/bin/pip install --no-cache-dir -r backend/requirements.txt
+    - (cd backend && .venv/bin/flask --app app db upgrade)
+    - npm --prefix frontend ci
   script:
-    - echo "Starting services..."
-    - docker-compose -f docker-compose.yml -f docker-compose.ci.yml up -d --build
-    - echo "Waiting for frontend to be ready..."
-    - timeout 120 sh -c 'until curl -sf http://docker:5173 > /dev/null 2>&1; do sleep 2; done' || (docker-compose logs && exit 1)
-    - echo "Frontend is up. Checking service status..."
-    - docker-compose ps
-    - echo "Installing dependencies..."
-    - cd frontend && npm ci
-    - echo "Running e2e tests..."
-    - npx playwright test
-  after_script:
-    - echo "Cleaning up..."
-    - docker-compose -f docker-compose.yml -f docker-compose.ci.yml down -v || true
+    - (cd backend && .venv/bin/flask --app app run --host=0.0.0.0) &
+    - (cd frontend && npm run dev -- --host) &
+    - timeout 120 sh -c 'until curl -sf http://localhost:5173 > /dev/null 2>&1; do sleep 2; done'
+    - cd frontend && npx playwright test
   artifacts:
     when: always
     paths:
