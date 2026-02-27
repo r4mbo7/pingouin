@@ -107,15 +107,8 @@ test:e2e:
   script:
     - echo "Starting services..."
     - docker-compose up -d
-    - echo "Waiting for services to become ready (30s timeout)..."
-    - for i in {1..6}; do
-    -   if docker-compose ps | grep -E 'backend.*healthy|frontend.*healthy'; then
-    -     echo "Services are ready!"
-    -     break
-    -   fi
-    -   sleep 5
-    -   echo "Waiting... ($((i*5))s/30s)"
-    - done
+    - echo "Waiting 5 seconds for services to become ready..."
+    - sleep 5
     - echo "Installing Playwright browsers..."
     - cd frontend && npm ci && npx playwright install --with-deps
     - echo "Running e2e tests..."
