@@ -1,6 +1,6 @@
 import apiClient from './client'
 import publicClient from './publicClient'
-import type { AppHistory, AppIncidents, AppStatusSummary, PublicStatusResponse, StatusSummary } from '../types/status'
+import type { AppHistory, AppIncidents, AppStatusSummary, PublicAppStatus, PublicStatusResponse, StatusSummary } from '../types/status'
 
 export async function fetchStatus(): Promise<AppStatusSummary[]> {
   const response = await apiClient.get<{ apps: AppStatusSummary[] }>('/status/')
