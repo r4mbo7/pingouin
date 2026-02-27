@@ -101,12 +101,10 @@ test:e2e:
     AUTH_PASSWORD: "admin"
     POSTGRES_PASSWORD: "pingouin_dev"
   before_script:
-    - apt-get update && apt-get install -y docker-compose
     - docker --version
-    - docker-compose --version
   script:
     - echo "Starting services..."
-    - docker-compose up -d
+    - docker compose up -d
     - echo "Waiting 5 seconds for services to become ready..."
     - sleep 5
     - echo "Installing dependencies..."
@@ -115,7 +113,7 @@ test:e2e:
     - npx playwright test
   after_script:
     - echo "Cleaning up..."
-    - docker-compose down -v || true
+    - docker compose down -v || true
   artifacts:
     when: always
     paths:
