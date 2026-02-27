@@ -53,6 +53,7 @@ def get_public_status():
 
     app_list = []
     total = up = down = unknown = 0
+    uptime_pcts = []
 
     for row in rows:
         if row.latest_is_success is None:
@@ -68,6 +69,8 @@ def get_public_status():
         uptime_pct = (
             row.success_24h / row.total_24h * 100 if row.total_24h > 0 else None
         )
+        if uptime_pct is not None:
+            uptime_pcts.append(uptime_pct)
 
         app_list.append({
             "id": str(row.id),
@@ -82,7 +85,7 @@ def get_public_status():
         })
         total += 1
 
-    overall_uptime = round((up / total) * 100, 2) if total > 0 else None
+    overall_uptime = round(sum(uptime_pcts) / len(uptime_pcts), 2) if uptime_pcts else None
 
     return jsonify({
         "apps": app_list,

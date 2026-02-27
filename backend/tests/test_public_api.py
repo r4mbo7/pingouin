@@ -114,6 +114,9 @@ def test_public_status_summary(client, app):
     assert summary["apps_up"] == 1
     assert summary["apps_down"] == 1
     assert summary["apps_unknown"] == 0
+    # overall_uptime_pct is the average of per-app probe success rates (not apps_up/total)
+    # a1: 1/1 = 100%, a2: 0/1 = 0% → average = 50%
+    assert summary["overall_uptime_pct"] == 50.0
 
 
 # --- /api/v1/public/status/<id>/history ---

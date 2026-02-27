@@ -49,7 +49,13 @@ Explicitly pass `synchronize_session=False` since this is a bulk delete in an is
 deleted = ProbeResult.query.filter(ProbeResult.probed_at < cutoff).delete(synchronize_session=False)
 ```
 
-**Agent:** code-simplicity-reviewer (P3), kieran-python-reviewer (P2)
+### 7. `groupByChunk` size hardcoded at call site — `UptimeBars.tsx` line 22
+`groupByChunk(slots, 24)` always passes 24 explicitly, making the function's `size = 24` default dead. Either rely on the default or remove the parameter entirely.
+
+### 8. Cross-day outage end time has no date context — `UptimeBars.tsx` line 57
+`dayjs(inc.ended_at).format('HH:mm')` doesn't include the date. When an outage spans midnight, "Outage: Feb 26, 23:45 – 01:10" is ambiguous. Show `'MMM D, HH:mm'` when `ended_at` is a different calendar day than `started_at`.
+
+**Agents:** code-simplicity-reviewer, kieran-typescript-reviewer
 
 ## Technical Details
 
@@ -59,13 +65,15 @@ deleted = ProbeResult.query.filter(ProbeResult.probed_at < cutoff).delete(synchr
 - `frontend/src/pages/PublicPage.tsx` lines 79-81, 111-117
 - `frontend/src/api/status.ts`
 - `frontend/src/hooks/usePublicStatus.ts`
+- `frontend/src/components/status/UptimeBars.tsx` lines 22, 57
 
 ## Acceptance Criteria
 
-- [ ] All 6 simplifications applied
+- [ ] All 8 simplifications applied
 - [ ] All tests pass
 - [ ] No behaviour changes
 
 ## Work Log
 
 - 2026-02-26: Identified by code-simplicity-reviewer and kieran-python-reviewer during v1 release review
+- 2026-02-27: Items 7–8 added from commit 236529b review (kieran-typescript-reviewer)
