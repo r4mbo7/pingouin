@@ -101,7 +101,7 @@ test:e2e:
     AUTH_PASSWORD: "admin"
     POSTGRES_PASSWORD: "pingouin_dev"
   before_script:
-    - apt-get update && apt-get install -y python3.10-distutils docker-compose
+    - apt-get update && apt-get install -y python3-setuptools docker-compose
     - docker --version
     - docker-compose --version
   script:
