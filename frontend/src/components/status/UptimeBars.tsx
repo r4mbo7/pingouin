@@ -1,29 +1,31 @@
+import Alert from '@mui/material/Alert'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import dayjs from 'dayjs'
-import type { UptimeSlot } from '../../types/status'
+import type { Incident, UptimeSlot } from '../../types/status'
 import UptimeBar from './UptimeBar'
 
 interface UptimeBarsProps {
   slots: UptimeSlot[]
+  incidents: Incident[]
 }
 
-function groupByHour(slots: UptimeSlot[]): UptimeSlot[][] {
-  const rows: UptimeSlot[][] = []
-  for (let i = 0; i < slots.length; i += 60) {
-    rows.push(slots.slice(i, i + 60))
+function groupByChunk(slots: UptimeSlot[], size = 24): UptimeSlot[][] {
+  const groups: UptimeSlot[][] = []
+  for (let i = 0; i < slots.length; i += size) {
+    groups.push(slots.slice(i, i + size))
   }
-  return rows
+  return groups
 }
 
-export default function UptimeBars({ slots }: UptimeBarsProps) {
-  const rows = groupByHour(slots)
+export default function UptimeBars({ slots, incidents }: UptimeBarsProps) {
+  const rows = groupByChunk(slots, 24)
 
   return (
-    <Box sx={{ overflowX: 'auto' }}>
+    <Box>
       {rows.map((row, rowIndex) => {
         const label = row[0]
-          ? dayjs(row[0].slot_start).format('MMM D HH:mm')
+          ? dayjs(row[0].slot_start).format('MMM D')
           : ''
         return (
           <Box
@@ -32,11 +34,11 @@ export default function UptimeBars({ slots }: UptimeBarsProps) {
           >
             <Typography
               variant="caption"
-              sx={{ minWidth: 90, color: 'text.secondary', flexShrink: 0 }}
+              sx={{ minWidth: 56, color: 'text.secondary', flexShrink: 0 }}
             >
               {label}
             </Typography>
-            <Box sx={{ display: 'flex', gap: '1px', flexWrap: 'nowrap' }}>
+            <Box sx={{ display: 'flex', gap: '2px', flexWrap: 'nowrap' }}>
               {row.map((slot, slotIndex) => (
                 <UptimeBar key={slotIndex} slot={slot} />
               ))}
@@ -44,6 +46,19 @@ export default function UptimeBars({ slots }: UptimeBarsProps) {
           </Box>
         )
       })}
+
+      {incidents.length > 0 && (
+        <Box sx={{ mt: 1, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+          {incidents.map((inc, i) => (
+            <Alert key={i} severity={inc.ongoing ? 'error' : 'warning'} sx={{ py: 0 }}>
+              {inc.ongoing ? 'Ongoing outage' : 'Outage'}:{' '}
+              {dayjs(inc.started_at).format('MMM D, HH:mm')}
+              {' \u2013 '}
+              {dayjs(inc.ended_at).format('HH:mm')}
+            </Alert>
+          ))}
+        </Box>
+      )}
     </Box>
   )
 }

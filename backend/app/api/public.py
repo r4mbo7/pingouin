@@ -110,20 +110,21 @@ def get_public_history(app_id):
         """
         WITH slots AS (
             SELECT generate_series(
-                date_trunc('minute', NOW() - CAST(:hours || ' hours' AS INTERVAL)),
-                date_trunc('minute', NOW()),
-                INTERVAL '1 minute'
+                date_trunc('hour', NOW() - CAST(:hours || ' hours' AS INTERVAL)),
+                date_trunc('hour', NOW()),
+                INTERVAL '1 hour'
             ) AS slot_start
         )
         SELECT
             s.slot_start,
-            pr.is_success,
-            pr.status_code,
-            pr.response_time_ms
+            COUNT(pr.id)                                      AS probe_count,
+            COUNT(pr.id) FILTER (WHERE pr.is_success = true)  AS success_count,
+            AVG(pr.response_time_ms)::integer                 AS avg_response_time_ms
         FROM slots s
         LEFT JOIN probe_results pr
             ON pr.app_id = :app_id
-            AND date_trunc('minute', pr.probed_at) = s.slot_start
+            AND date_trunc('hour', pr.probed_at) = s.slot_start
+        GROUP BY s.slot_start
         ORDER BY s.slot_start ASC
         """
     )
@@ -133,18 +134,19 @@ def get_public_history(app_id):
     slots = [
         {
             "slot_start": row.slot_start.isoformat(),
-            "is_success": row.is_success,
-            "status_code": row.status_code,
-            "response_time_ms": row.response_time_ms,
+            "probe_count": row.probe_count or 0,
+            "success_count": row.success_count or 0,
+            "avg_response_time_ms": int(row.avg_response_time_ms)
+            if row.avg_response_time_ms is not None
+            else None,
         }
         for row in rows
     ]
 
-    total_slots = len(slots)
-    successful_slots = sum(1 for s in slots if s["is_success"] is True)
-    probed_slots = sum(1 for s in slots if s["is_success"] is not None)
+    total_probes = sum(s["probe_count"] for s in slots)
+    success_probes = sum(s["success_count"] for s in slots)
     uptime_pct = (
-        round(successful_slots / probed_slots * 100, 2) if probed_slots > 0 else None
+        round(success_probes / total_probes * 100, 2) if total_probes > 0 else None
     )
 
     return jsonify(
@@ -153,7 +155,70 @@ def get_public_history(app_id):
             "app_name": app.name,
             "slots": slots,
             "uptime_pct": uptime_pct,
-            "total_slots": total_slots,
-            "successful_slots": successful_slots,
+            "total_slots": len(slots),
+            "successful_slots": success_probes,
         }
     ), 200
+
+
+@public_bp.get("/status/<uuid:app_id>/incidents")
+def get_public_incidents(app_id):
+    """Unauthenticated incidents endpoint — returns failure runs for a monitor."""
+    app = App.query.get(app_id)
+    if not app or not app.is_active:
+        return jsonify({"error": "App not found"}), 404
+
+    hours = request.args.get("hours", 24, type=int)
+    hours = min(max(hours, 1), 168)
+
+    sql = text(
+        """
+        WITH numbered AS (
+            SELECT
+                probed_at,
+                is_success,
+                ROW_NUMBER() OVER (ORDER BY probed_at) -
+                ROW_NUMBER() OVER (PARTITION BY is_success ORDER BY probed_at) AS grp
+            FROM probe_results
+            WHERE app_id = :app_id
+              AND probed_at >= NOW() - CAST(:hours || ' hours' AS INTERVAL)
+        )
+        SELECT
+            MIN(probed_at) AS started_at,
+            MAX(probed_at) AS ended_at
+        FROM numbered
+        WHERE is_success = false
+        GROUP BY grp
+        ORDER BY started_at ASC
+        """
+    )
+
+    rows = db.session.execute(sql, {"hours": hours, "app_id": str(app_id)}).fetchall()
+
+    latest_sql = text(
+        """
+        SELECT MAX(probed_at) AS latest
+        FROM probe_results
+        WHERE app_id = :app_id
+          AND probed_at >= NOW() - CAST(:hours || ' hours' AS INTERVAL)
+        """
+    )
+    latest_row = db.session.execute(
+        latest_sql, {"hours": hours, "app_id": str(app_id)}
+    ).fetchone()
+    latest_probe_at = latest_row.latest if latest_row else None
+
+    incidents = []
+    for row in rows:
+        ongoing = (
+            latest_probe_at is not None and row.ended_at == latest_probe_at
+        )
+        incidents.append(
+            {
+                "started_at": row.started_at.isoformat(),
+                "ended_at": row.ended_at.isoformat(),
+                "ongoing": ongoing,
+            }
+        )
+
+    return jsonify({"app_id": str(app_id), "incidents": incidents}), 200

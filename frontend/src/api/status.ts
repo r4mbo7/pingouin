@@ -1,6 +1,6 @@
 import apiClient from './client'
 import publicClient from './publicClient'
-import type { AppHistory, AppStatusSummary, PublicStatusResponse, StatusSummary } from '../types/status'
+import type { AppHistory, AppIncidents, AppStatusSummary, PublicStatusResponse, StatusSummary } from '../types/status'
 
 export async function fetchStatus(): Promise<AppStatusSummary[]> {
   const response = await apiClient.get<{ apps: AppStatusSummary[] }>('/status/')
@@ -24,8 +24,22 @@ export async function fetchPublicStatus(): Promise<PublicStatusResponse> {
   return response.data
 }
 
+export async function fetchAppIncidents(appId: string, hours = 24): Promise<AppIncidents> {
+  const response = await apiClient.get<AppIncidents>(`/status/${appId}/incidents`, {
+    params: { hours },
+  })
+  return response.data
+}
+
 export async function fetchPublicHistory(appId: string, hours = 48): Promise<AppHistory> {
   const response = await publicClient.get<AppHistory>(`/public/status/${appId}/history`, {
+    params: { hours },
+  })
+  return response.data
+}
+
+export async function fetchPublicIncidents(appId: string, hours = 24): Promise<AppIncidents> {
+  const response = await publicClient.get<AppIncidents>(`/public/status/${appId}/incidents`, {
     params: { hours },
   })
   return response.data

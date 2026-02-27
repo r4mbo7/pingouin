@@ -138,8 +138,15 @@ def test_public_history_returns_slots(client, app):
 
     response = client.get(f"/api/v1/public/status/{app_id}/history?hours=1")
     data = response.get_json()
-    assert 59 <= data["total_slots"] <= 62
+    # 1 hour = 2 hourly slots (current hour + previous hour)
+    assert 1 <= data["total_slots"] <= 2
     assert data["app_id"] == app_id
+    # Verify new slot shape
+    slot = data["slots"][0]
+    assert "probe_count" in slot
+    assert "success_count" in slot
+    assert "avg_response_time_ms" in slot
+    assert "is_success" not in slot
 
 
 def test_public_history_inactive_app_returns_404(client, app):
@@ -155,4 +162,66 @@ def test_public_history_inactive_app_returns_404(client, app):
 
 def test_public_history_unknown_id_returns_404(client):
     response = client.get(f"/api/v1/public/status/{uuid.uuid4()}/history")
+    assert response.status_code == 404
+
+
+# --- /api/v1/public/status/<id>/incidents ---
+
+
+def test_public_incidents_requires_no_auth(client, app):
+    with app.app_context():
+        a = make_app()
+        db.session.add(a)
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}/incidents?hours=24")
+    assert response.status_code == 200
+
+
+def test_public_incidents_empty(client, app):
+    with app.app_context():
+        a = make_app()
+        db.session.add(a)
+        db.session.flush()
+        db.session.add(make_probe(a.id, is_success=True, minutes_ago=5))
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}/incidents?hours=24")
+    data = response.get_json()
+    assert data["incidents"] == []
+
+
+def test_public_incidents_returns_failure_runs(client, app):
+    with app.app_context():
+        a = make_app()
+        db.session.add(a)
+        db.session.flush()
+        db.session.add(make_probe(a.id, is_success=True, minutes_ago=30))
+        db.session.add(make_probe(a.id, is_success=False, minutes_ago=25))
+        db.session.add(make_probe(a.id, is_success=False, minutes_ago=20))
+        db.session.add(make_probe(a.id, is_success=True, minutes_ago=10))
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}/incidents?hours=24")
+    data = response.get_json()
+    assert len(data["incidents"]) == 1
+    assert data["incidents"][0]["ongoing"] is False
+
+
+def test_public_incidents_inactive_app_returns_404(client, app):
+    with app.app_context():
+        a = make_app(is_active=False)
+        db.session.add(a)
+        db.session.commit()
+        app_id = str(a.id)
+
+    response = client.get(f"/api/v1/public/status/{app_id}/incidents?hours=24")
+    assert response.status_code == 404
+
+
+def test_public_incidents_unknown_id_returns_404(client):
+    response = client.get(f"/api/v1/public/status/{uuid.uuid4()}/incidents")
     assert response.status_code == 404

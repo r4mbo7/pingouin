@@ -13,11 +13,12 @@ import LoadingSpinner from '../components/common/LoadingSpinner'
 import ErrorAlert from '../components/common/ErrorAlert'
 import StatusBadge from '../components/status/StatusBadge'
 import UptimeBars from '../components/status/UptimeBars'
-import { usePublicHistory, usePublicStatus } from '../hooks/usePublicStatus'
+import { usePublicHistory, usePublicIncidents, usePublicStatus } from '../hooks/usePublicStatus'
 import type { PublicAppStatus } from '../types/status'
 
 function PublicAppCard({ app, hours }: { app: PublicAppStatus; hours: number }) {
   const { data: history, isLoading } = usePublicHistory(app.id, hours)
+  const { data: incidents } = usePublicIncidents(app.id, hours)
 
   return (
     <Card sx={{ mb: 3 }}>
@@ -41,7 +42,7 @@ function PublicAppCard({ app, hours }: { app: PublicAppStatus; hours: number }) 
         {isLoading ? (
           <LoadingSpinner />
         ) : history ? (
-          <UptimeBars slots={history.slots} />
+          <UptimeBars slots={history.slots} incidents={incidents?.incidents ?? []} />
         ) : null}
       </CardContent>
     </Card>
