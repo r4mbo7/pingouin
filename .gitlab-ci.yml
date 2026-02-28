@@ -7,7 +7,6 @@ workflow:
 
 stages:
   - test
-  - secret-detection
 
 variables:
   SECRET_DETECTION_ENABLED: 'true'
@@ -25,7 +24,7 @@ sast:
   stage: test
 
 secret_detection:
-  stage: secret-detection
+  stage: test
 
 # Backend unit tests
 test:backend:
