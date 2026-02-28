@@ -7,8 +7,7 @@ Self-hosted uptime monitor. Probes your services every minute, shows a public st
 | Public Status Page | Admin Dashboard |
 |---|---|
 | ![Public status page](docs/screenshots/public-status-page.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-
-![Per-app status page](docs/screenshots/per-app-status.png)
+| ![Per-app status page](docs/screenshots/per-app-status.png) | ![Dashboard light](docs/screenshots/dashboard-light.png) |
 
 ## Features
 
