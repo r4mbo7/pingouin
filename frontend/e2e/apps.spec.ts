@@ -80,6 +80,7 @@ test.describe('Apps CRUD', () => {
     await expect(page.getByText(`App To Delete ${id}`)).toBeVisible()
     await page.getByLabel('Delete').click()
     await page.getByRole('button', { name: /^delete$/i }).click()
+    await expect(page.getByRole('dialog')).not.toBeVisible()
     await expect(page.getByText(`App To Delete ${id}`)).not.toBeVisible()
   })
 })
