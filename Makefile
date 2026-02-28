@@ -29,11 +29,14 @@ migration:
 
 # Backend unit tests (runs locally against test DB)
 test-backend:
-	cd backend && python -m pytest --tb=short -q
+	cd backend && python3 -m pytest --tb=short -q
 
 # Frontend unit tests
 test-frontend:
 	cd frontend && npm run test
+
+build-frontend:
+	cd frontend && npm run build
 
 # Frontend coverage
 test-frontend-coverage:

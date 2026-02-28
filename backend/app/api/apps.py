@@ -1,3 +1,4 @@
+import os
 import re
 
 from flask import Blueprint, jsonify, request
@@ -61,7 +62,7 @@ def create_app():
 @apps_bp.get("/<uuid:app_id>")
 @jwt_required()
 def get_app(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
     return jsonify({"app": app.to_dict()}), 200
@@ -70,7 +71,7 @@ def get_app(app_id):
 @apps_bp.put("/<uuid:app_id>")
 @jwt_required()
 def update_app(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
 
@@ -96,10 +97,20 @@ def update_app(app_id):
     return jsonify({"app": app.to_dict()}), 200
 
 
+@apps_bp.delete("/")
+@jwt_required()
+def delete_all_apps():
+    if os.environ.get("FLASK_ENV") == "production":
+        return jsonify({"error": "Not available in production"}), 403
+    App.query.delete()
+    db.session.commit()
+    return "", 204
+
+
 @apps_bp.delete("/<uuid:app_id>")
 @jwt_required()
 def delete_app(app_id):
-    app = App.query.get(app_id)
+    app = db.session.get(App, app_id)
     if not app:
         return jsonify({"error": "App not found"}), 404
 

@@ -1,6 +1,8 @@
 import os
 from datetime import timedelta
 
+from sqlalchemy.pool import NullPool
+
 
 class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -33,6 +35,7 @@ class TestingConfig(Config):
         "TEST_DATABASE_URL",
         "postgresql://pingouin:pingouin_dev@localhost:5432/pingouin_test",
     )
+    SQLALCHEMY_ENGINE_OPTIONS = {"poolclass": NullPool}
     JWT_SECRET_KEY = "test-secret-key"
     AUTH_USERNAME = "admin"
     AUTH_PASSWORD = "testpassword"

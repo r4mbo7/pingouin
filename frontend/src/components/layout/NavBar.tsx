@@ -1,12 +1,13 @@
 import MenuIcon from '@mui/icons-material/Menu'
 import LogoutIcon from '@mui/icons-material/Logout'
-import MonitorHeartIcon from '@mui/icons-material/MonitorHeart'
 import AppBar from '@mui/material/AppBar'
 import Box from '@mui/material/Box'
 import IconButton from '@mui/material/IconButton'
 import Toolbar from '@mui/material/Toolbar'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import pingouinLogo from '../../assets/pingouin-logo.svg'
+import DarkModeToggle from './DarkModeToggle'
 
 interface NavBarProps {
   onMenuClick: () => void
@@ -25,12 +26,13 @@ export default function NavBar({ onMenuClick, onLogout }: NavBarProps) {
         >
           <MenuIcon />
         </IconButton>
-        <MonitorHeartIcon sx={{ mr: 1 }} />
+        <Box component="img" src={pingouinLogo} alt="Pingouin" sx={{ height: 28, mr: 1 }} />
         <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 700 }}>
           Pingouin
         </Typography>
+        <DarkModeToggle />
         <Tooltip title="Logout">
-          <IconButton color="inherit" onClick={onLogout}>
+          <IconButton color="inherit" aria-label="Logout" onClick={onLogout}>
             <LogoutIcon />
           </IconButton>
         </Tooltip>

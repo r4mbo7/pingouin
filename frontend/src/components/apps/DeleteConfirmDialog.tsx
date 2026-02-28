@@ -9,7 +9,7 @@ import type { App } from '../../types/app'
 interface DeleteConfirmDialogProps {
   open: boolean
   onClose: () => void
-  app: App | null
+  app: Pick<App, 'id' | 'name'> | null
   onConfirm: () => void
   loading?: boolean
 }

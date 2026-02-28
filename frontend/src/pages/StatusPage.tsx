@@ -12,12 +12,12 @@ import LoadingSpinner from '../components/common/LoadingSpinner'
 import ErrorAlert from '../components/common/ErrorAlert'
 import StatusBadge from '../components/status/StatusBadge'
 import UptimeBars from '../components/status/UptimeBars'
-import { useStatus } from '../hooks/useStatus'
-import { useAppHistory } from '../hooks/useStatus'
+import { useAppHistory, useIncidents, useStatus } from '../hooks/useStatus'
 import type { AppStatusSummary } from '../types/status'
 
 function AppStatusCard({ app, hours }: { app: AppStatusSummary; hours: number }) {
   const { data: history, isLoading } = useAppHistory(app.id, hours)
+  const { data: incidents } = useIncidents(app.id, hours)
 
   return (
     <Card sx={{ mb: 3 }}>
@@ -46,7 +46,7 @@ function AppStatusCard({ app, hours }: { app: AppStatusSummary; hours: number })
         {isLoading ? (
           <LoadingSpinner />
         ) : history ? (
-          <UptimeBars slots={history.slots} />
+          <UptimeBars slots={history.slots} incidents={incidents?.incidents ?? []} />
         ) : null}
       </CardContent>
     </Card>
@@ -55,7 +55,7 @@ function AppStatusCard({ app, hours }: { app: AppStatusSummary; hours: number })
 
 export default function StatusPage() {
   const { data: apps, isLoading, error, refetch } = useStatus()
-  const [hours, setHours] = useState<number>(48)
+  const [hours, setHours] = useState<number>(24)
 
   return (
     <AppShell>
