@@ -36,6 +36,10 @@ def create_app(config_name: str | None = None) -> Flask:
 
     register_blueprints(app)
 
+    @app.get("/up")
+    def health():
+        return "", 200
+
     from .cli import register_cli
 
     register_cli(app)
