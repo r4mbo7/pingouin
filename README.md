@@ -29,6 +29,7 @@ cp .env.example .env
 
 docker compose up -d
 docker compose exec backend flask --app app db upgrade   # Run migrations!
+docker compose exec backend flask --app app seed create  # Optional: load demo data
 
 # App:     http://localhost:5173
 # Mailhog: http://localhost:8025

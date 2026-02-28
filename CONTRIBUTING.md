@@ -29,6 +29,12 @@ cp .env.example .env
 # Edit .env — set JWT_SECRET_KEY, AUTH_USERNAME, AUTH_PASSWORD
 make up           # Start full stack (backend + frontend + db + mailhog)
 # App runs at http://localhost:5173
+
+# Load demo data (3 apps with 25h of probe history):
+docker compose exec backend flask --app app seed create
+
+# To reset demo data:
+docker compose exec backend flask --app app seed clear
 ```
 
 ## Running Tests
