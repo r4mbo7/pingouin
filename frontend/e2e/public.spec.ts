@@ -7,7 +7,8 @@ async function createApp(request: any, token: string, name: string, url: string)
     data: { name, url },
     headers: { Authorization: `Bearer ${token}` },
   })
-  return res.json()
+  const { app } = await res.json()
+  return app
 }
 
 async function getAuthToken(request: any): Promise<string> {

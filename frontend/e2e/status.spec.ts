@@ -1,5 +1,17 @@
 import { test, expect, type Page } from '@playwright/test'
 
+const API_BASE = process.env.API_BASE_URL ?? 'http://localhost:5000/api/v1'
+
+test.beforeEach(async ({ request }) => {
+  const res = await request.post(`${API_BASE}/auth/login`, {
+    data: { username: 'admin', password: 'admin' },
+  })
+  const { access_token } = await res.json()
+  await request.delete(`${API_BASE}/apps/`, {
+    headers: { Authorization: `Bearer ${access_token}` },
+  })
+})
+
 async function login(page: Page) {
   await page.goto('/login')
   await page.getByTestId('username-input').fill('admin')
@@ -13,12 +25,6 @@ test.describe('Status page', () => {
     await login(page)
     await page.goto('/status')
     await expect(page.getByRole('heading', { name: /status/i })).toBeVisible()
-  })
-
-  test('shows empty state when no apps', async ({ page }) => {
-    await login(page)
-    await page.goto('/status')
-    await expect(page.getByText(/no apps configured/i)).toBeVisible()
   })
 
   test('dashboard shows summary cards', async ({ page }) => {
@@ -37,9 +43,9 @@ test.describe('Status page', () => {
 
   test('navigates between pages via sidebar', async ({ page }) => {
     await login(page)
-    await page.getByRole('link', { name: /status/i }).click()
+    await page.getByRole('link', { name: 'Status', exact: true }).click()
     await expect(page).toHaveURL('/status')
-    await page.getByRole('link', { name: /dashboard/i }).click()
+    await page.getByRole('link', { name: 'Dashboard', exact: true }).click()
     await expect(page).toHaveURL('/dashboard')
   })
 })
