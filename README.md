@@ -2,6 +2,14 @@
 
 Self-hosted uptime monitor. Probes your services every minute, shows a public status page with 24h/48h uptime history, and sends daily email recaps.
 
+## Screenshots
+
+| Public Status Page | Admin Dashboard |
+|---|---|
+| ![Public status page](docs/screenshots/public-status-page.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+![Per-app status page](docs/screenshots/per-app-status.png)
+
 ## Features
 
 - Public status page — shareable, no login required (`/public`)
@@ -95,8 +103,13 @@ cd frontend && npm install && npm run dev
 ### Backend (pytest)
 
 ```bash
-# Requires running DB (via docker compose up -d db)
-docker compose exec backend python -m pytest
+# Requires running DB (via docker compose up -d db) and a local virtualenv
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+
+# Or use the Makefile shortcut:
+make test-backend
 ```
 
 ### Frontend unit tests (Vitest)
@@ -128,9 +141,24 @@ make shell-backend    # bash into backend
 make shell-db         # psql into database
 ```
 
+## Storage Requirements
+
+Pingouin is lightweight. Each probe result row is approximately 100 bytes.
+
+| Apps monitored | Retention period | Approximate DB size |
+|---|---|---|
+| 1 app | 8 days (default) | ~1.1 MB |
+| 5 apps | 8 days (default) | ~5.5 MB |
+| 10 apps | 8 days (default) | ~11 MB |
+| 10 apps | 30 days | ~41 MB |
+
+**Formula:** `N apps x 1 probe/min x 60 x 24 x retention_days x 100 bytes`
+
+Adjust `PROBE_RESULT_RETENTION_DAYS` in `.env` to control retention.
+
 ## Stack
 
-- **Frontend**: React 19 + TypeScript, Material UI v5, TanStack Query v5, Vite
+- **Frontend**: React 19 + TypeScript, Material UI v7, TanStack Query v5, Vite
 - **Backend**: Python/Flask, Flask-SQLAlchemy, Flask-Migrate, APScheduler
 - **Database**: PostgreSQL 16
 - **Email testing (dev)**: Mailhog

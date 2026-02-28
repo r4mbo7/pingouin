@@ -10,6 +10,7 @@ import ListItemText from '@mui/material/ListItemText'
 import Toolbar from '@mui/material/Toolbar'
 import DashboardIcon from '@mui/icons-material/Dashboard'
 import MonitorIcon from '@mui/icons-material/Monitor'
+import PublicIcon from '@mui/icons-material/Public'
 import NavBar from './NavBar'
 import { useAuth } from '../../hooks/useAuth'
 
@@ -18,6 +19,7 @@ const DRAWER_WIDTH = 220
 const navItems = [
   { label: 'Dashboard', icon: <DashboardIcon />, path: '/dashboard' },
   { label: 'Status', icon: <MonitorIcon />, path: '/status' },
+  { label: 'Public page', icon: <PublicIcon />, path: '/public' },
 ]
 
 interface AppShellProps {

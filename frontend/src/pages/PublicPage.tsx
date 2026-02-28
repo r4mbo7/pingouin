@@ -15,6 +15,8 @@ import LoadingSpinner from '../components/common/LoadingSpinner'
 import ErrorAlert from '../components/common/ErrorAlert'
 import StatusBadge from '../components/status/StatusBadge'
 import UptimeBars from '../components/status/UptimeBars'
+import PublicDashboardLink from '../components/status/PublicDashboardLink'
+import PublicFooter from '../components/status/PublicFooter'
 import { usePublicHistory, usePublicIncidents, usePublicStatus } from '../hooks/usePublicStatus'
 import type { PublicAppStatus } from '../types/status'
 
@@ -91,10 +93,11 @@ export default function PublicPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3} gap={2}>
         <Typography variant="h4" fontWeight={700}>
           Status
         </Typography>
+        <PublicDashboardLink />
         <ToggleButtonGroup
           value={hours}
           exclusive
@@ -125,6 +128,8 @@ export default function PublicPage() {
           )}
         </>
       )}
+
+      <PublicFooter />
     </Container>
   )
 }

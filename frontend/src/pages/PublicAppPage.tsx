@@ -13,6 +13,8 @@ import ErrorAlert from '../components/common/ErrorAlert'
 import LoadingSpinner from '../components/common/LoadingSpinner'
 import StatusBadge from '../components/status/StatusBadge'
 import UptimeBars from '../components/status/UptimeBars'
+import PublicDashboardLink from '../components/status/PublicDashboardLink'
+import PublicFooter from '../components/status/PublicFooter'
 import { usePublicAppSummary, usePublicHistory, usePublicIncidents } from '../hooks/usePublicStatus'
 
 function PublicAppPageInner({ appId }: { appId: string }) {
@@ -37,10 +39,11 @@ function PublicAppPageInner({ appId }: { appId: string }) {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      <Box mb={2}>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
         <Link component={RouterLink} to="/public" underline="hover" color="text.secondary" variant="body2">
           ← All services
         </Link>
+        <PublicDashboardLink />
       </Box>
 
       {summaryLoading && <LoadingSpinner />}
@@ -96,6 +99,8 @@ function PublicAppPageInner({ appId }: { appId: string }) {
           ) : null}
         </>
       )}
+
+      <PublicFooter />
     </Container>
   )
 }
