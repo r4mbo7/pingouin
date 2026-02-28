@@ -1,1 +1,0 @@
-{"root":["./e2e/apps.spec.ts","./e2e/login.spec.ts","./e2e/status.spec.ts","./e2e/fixtures/auth.ts","./playwright.config.ts"],"version":"5.9.3"}
