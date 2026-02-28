@@ -15,7 +15,7 @@ import { useCreateApp, useUpdateApp } from '../../hooks/useApps'
 interface AppFormDialogProps {
   open: boolean
   onClose: () => void
-  app?: App
+  app?: Pick<App, 'id' | 'name' | 'url' | 'is_active'>
 }
 
 interface FormValues {

@@ -9,7 +9,6 @@ import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 import Toolbar from '@mui/material/Toolbar'
 import DashboardIcon from '@mui/icons-material/Dashboard'
-import AppsIcon from '@mui/icons-material/Apps'
 import MonitorIcon from '@mui/icons-material/Monitor'
 import NavBar from './NavBar'
 import { useAuth } from '../../hooks/useAuth'
@@ -18,7 +17,6 @@ const DRAWER_WIDTH = 220
 
 const navItems = [
   { label: 'Dashboard', icon: <DashboardIcon />, path: '/dashboard' },
-  { label: 'Apps', icon: <AppsIcon />, path: '/apps' },
   { label: 'Status', icon: <MonitorIcon />, path: '/status' },
 ]
 

@@ -37,8 +37,6 @@ test.describe('Status page', () => {
 
   test('navigates between pages via sidebar', async ({ page }) => {
     await login(page)
-    await page.getByRole('link', { name: /apps/i }).click()
-    await expect(page).toHaveURL('/apps')
     await page.getByRole('link', { name: /status/i }).click()
     await expect(page).toHaveURL('/status')
     await page.getByRole('link', { name: /dashboard/i }).click()

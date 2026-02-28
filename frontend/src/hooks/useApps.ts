@@ -17,6 +17,7 @@ export function useCreateApp() {
     mutationFn: (data: AppCreate) => createApp(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['status'] })
     },
   })
 }
@@ -27,6 +28,7 @@ export function useUpdateApp() {
     mutationFn: ({ id, data }: { id: string; data: AppUpdate }) => updateApp(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['status'] })
     },
   })
 }
@@ -37,6 +39,7 @@ export function useDeleteApp() {
     mutationFn: (id: string) => deleteApp(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: ['status'] })
     },
   })
 }
