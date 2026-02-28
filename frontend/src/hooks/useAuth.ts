@@ -20,6 +20,7 @@ export function useAuth() {
       localStorage.setItem(TOKEN_KEY, token)
       setIsAuthenticated(true)
       return true
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const msg = err.response?.data?.error ?? 'Login failed'
       setError(msg)

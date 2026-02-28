@@ -8,17 +8,24 @@ interface UptimeBarProps {
 }
 
 function slotColor(slot: UptimeSlot): string {
-  if (slot.is_success === null) return '#e0e0e0'
-  return slot.is_success ? '#4caf50' : '#f44336'
+  if (slot.probe_count === 0) return 'text.disabled'
+  if (slot.success_count === slot.probe_count) return 'success.main'
+  if (slot.success_count === 0) return 'error.main'
+  return 'warning.main'
+}
+
+function slotStatus(slot: UptimeSlot): 'up' | 'down' | 'degraded' | 'nodata' {
+  if (slot.probe_count === 0) return 'nodata'
+  if (slot.success_count === slot.probe_count) return 'up'
+  if (slot.success_count === 0) return 'down'
+  return 'degraded'
 }
 
 function tooltipContent(slot: UptimeSlot): string {
-  const time = dayjs(slot.slot_start).format('MMM D, HH:mm')
-  if (slot.is_success === null) return `${time}\nNo data`
-  const status = slot.is_success ? 'Up' : 'Down'
-  const code = slot.status_code ? ` · ${slot.status_code}` : ''
-  const ms = slot.response_time_ms ? ` · ${slot.response_time_ms}ms` : ''
-  return `${time}\n${status}${code}${ms}`
+  const time = dayjs(slot.slot_start).format('MMM D, HH:00')
+  if (slot.probe_count === 0) return `${time}\nNo data`
+  const avg = slot.avg_response_time_ms != null ? `, avg ${slot.avg_response_time_ms}ms` : ''
+  return `${time}\n${slot.success_count}/${slot.probe_count} probes OK${avg}`
 }
 
 export default function UptimeBar({ slot }: UptimeBarProps) {
@@ -26,13 +33,13 @@ export default function UptimeBar({ slot }: UptimeBarProps) {
     <Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{tooltipContent(slot)}</span>} arrow>
       <Box
         data-testid="uptime-bar"
-        data-success={slot.is_success}
+        data-status={slotStatus(slot)}
         sx={{
-          width: 4,
+          width: 12,
           height: 28,
           backgroundColor: slotColor(slot),
           flexShrink: 0,
-          borderRadius: '1px',
+          borderRadius: '2px',
           cursor: 'default',
           '&:hover': { opacity: 0.8 },
         }}

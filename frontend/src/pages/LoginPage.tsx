@@ -6,9 +6,9 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import MonitorHeartIcon from '@mui/icons-material/MonitorHeart'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
+import pingouinLogo from '../assets/pingouin-logo.svg'
 import { useAuth } from '../hooks/useAuth'
 
 interface FormValues {
@@ -39,12 +39,12 @@ export default function LoginPage() {
       alignItems="center"
       justifyContent="center"
       minHeight="100vh"
-      bgcolor="grey.100"
+      bgcolor="background.default"
     >
       <Card sx={{ maxWidth: 380, width: '100%', mx: 2 }}>
         <CardContent sx={{ p: 4 }}>
           <Box display="flex" flexDirection="column" alignItems="center" mb={3}>
-            <MonitorHeartIcon color="primary" sx={{ fontSize: 48, mb: 1 }} />
+            <Box component="img" src={pingouinLogo} alt="Pingouin" sx={{ width: 64, height: 64, mb: 1 }} />
             <Typography variant="h5" fontWeight={700}>
               Pingouin
             </Typography>
@@ -63,7 +63,6 @@ export default function LoginPage() {
               fullWidth
               required
               autoFocus
-              name="username"
               inputProps={{ 'data-testid': 'username-input' }}
               {...register('username', { required: 'Username is required' })}
               error={!!errors.username}
@@ -75,7 +74,6 @@ export default function LoginPage() {
               type="password"
               fullWidth
               required
-              name="password"
               inputProps={{ 'data-testid': 'password-input' }}
               {...register('password', { required: 'Password is required' })}
               error={!!errors.password}

@@ -1,15 +1,26 @@
+import { useState } from 'react'
+import AddIcon from '@mui/icons-material/Add'
+import DeleteIcon from '@mui/icons-material/Delete'
+import EditIcon from '@mui/icons-material/Edit'
+import VisibilityIcon from '@mui/icons-material/Visibility'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Grid from '@mui/material/Grid'
+import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
-import Link from '@mui/material/Link'
 import { Link as RouterLink } from 'react-router-dom'
 import AppShell from '../components/layout/AppShell'
+import AppFormDialog from '../components/apps/AppFormDialog'
+import DeleteConfirmDialog from '../components/apps/DeleteConfirmDialog'
 import LoadingSpinner from '../components/common/LoadingSpinner'
 import ErrorAlert from '../components/common/ErrorAlert'
 import StatusBadge from '../components/status/StatusBadge'
+import { useDeleteApp } from '../hooks/useApps'
 import { useStatus, useStatusSummary } from '../hooks/useStatus'
+import type { AppStatusSummary } from '../types/status'
 
 function SummaryCard({ label, value, color }: { label: string; value: string | number; color?: string }) {
   return (
@@ -29,12 +40,43 @@ function SummaryCard({ label, value, color }: { label: string; value: string | n
 export default function DashboardPage() {
   const { data: summary, isLoading: summaryLoading } = useStatusSummary()
   const { data: apps, isLoading: appsLoading, error, refetch } = useStatus()
+  const deleteApp = useDeleteApp()
+
+  const [formOpen, setFormOpen] = useState(false)
+  const [editApp, setEditApp] = useState<AppStatusSummary | undefined>(undefined)
+  const [deleteApp_, setDeleteApp] = useState<AppStatusSummary | null>(null)
+
+  const handleEdit = (app: AppStatusSummary) => {
+    setEditApp(app)
+    setFormOpen(true)
+  }
+
+  const handleCloseForm = () => {
+    setFormOpen(false)
+    setEditApp(undefined)
+  }
+
+  const handleConfirmDelete = async () => {
+    if (deleteApp_) {
+      await deleteApp.mutateAsync(deleteApp_.id)
+      setDeleteApp(null)
+    }
+  }
 
   return (
     <AppShell>
-      <Typography variant="h5" fontWeight={700} mb={3}>
-        Dashboard
-      </Typography>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+        <Typography variant="h5" fontWeight={700}>
+          Dashboard
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => { setEditApp(undefined); setFormOpen(true) }}
+        >
+          Add App
+        </Button>
+      </Box>
 
       {summaryLoading ? (
         <LoadingSpinner />
@@ -67,11 +109,7 @@ export default function DashboardPage() {
 
       {apps && apps.length === 0 && (
         <Typography color="text.secondary">
-          No apps yet.{' '}
-          <Link component={RouterLink} to="/apps">
-            Add your first app
-          </Link>
-          .
+          No apps yet. Use the Add App button above to get started.
         </Typography>
       )}
 
@@ -91,10 +129,35 @@ export default function DashboardPage() {
                 </Typography>
               )}
               <StatusBadge status={app.current_status} />
+              <Tooltip title="View status">
+                <IconButton component={RouterLink} to={`/public/status/${app.id}`} size="small" aria-label="View status">
+                  <VisibilityIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Edit">
+                <IconButton size="small" aria-label="Edit" onClick={() => handleEdit(app)}>
+                  <EditIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete">
+                <IconButton size="small" aria-label="Delete" color="error" onClick={() => setDeleteApp(app)}>
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
             </Box>
           </CardContent>
         </Card>
       ))}
+
+      <AppFormDialog open={formOpen} onClose={handleCloseForm} app={editApp} />
+
+      <DeleteConfirmDialog
+        open={!!deleteApp_}
+        onClose={() => setDeleteApp(null)}
+        app={deleteApp_}
+        onConfirm={handleConfirmDelete}
+        loading={deleteApp.isPending}
+      />
     </AppShell>
   )
 }

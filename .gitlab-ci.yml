@@ -1,6 +1,12 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
 stages:
   - test
-  - secret-detection
 
 variables:
   SECRET_DETECTION_ENABLED: 'true'
@@ -18,7 +24,7 @@ sast:
   stage: test
 
 secret_detection:
-  stage: secret-detection
+  stage: test
 
 # Backend unit tests
 test:backend:
@@ -76,3 +82,49 @@ build:frontend:
   rules:
     - changes:
         - frontend/**/*
+
+# End-to-end tests
+test:e2e:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.58.2-noble
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: pingouin
+    POSTGRES_USER: pingouin
+    POSTGRES_PASSWORD: pingouin_dev
+    DATABASE_URL: postgresql://pingouin:pingouin_dev@postgres:5432/pingouin
+    JWT_SECRET_KEY: e2e-test-secret
+    AUTH_USERNAME: admin
+    AUTH_PASSWORD: admin
+    MAIL_SERVER: localhost
+    MAIL_PORT: "1025"
+    MAIL_USE_TLS: "false"
+    MAIL_DEFAULT_SENDER: pingouin@localhost
+    RECAP_EMAIL_TO: admin@localhost
+    PLAYWRIGHT_BASE_URL: "http://localhost:5173"
+    VITE_API_BASE_URL: "http://localhost:5000/api/v1"
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends curl python3-venv libpq-dev gcc
+    - python3 -m venv backend/.venv
+    - backend/.venv/bin/pip install --no-cache-dir -r backend/requirements.txt
+    - (cd backend && .venv/bin/flask --app app db upgrade)
+    - npm --prefix frontend ci
+  script:
+    - (cd backend && .venv/bin/flask --app app run --host=0.0.0.0) &
+    - (cd frontend && npm run dev -- --host) &
+    - timeout 120 sh -c 'until curl -sf http://localhost:5173 > /dev/null 2>&1; do sleep 2; done'
+    - cd frontend && npx playwright test
+  artifacts:
+    when: always
+    paths:
+      - frontend/playwright-report/
+      - frontend/test-results/
+    expire_in: 1 week
+  rules:
+    - changes:
+        - frontend/**/*
+        - backend/**/*
+        - docker-compose.yml
+        - .gitlab-ci.yml

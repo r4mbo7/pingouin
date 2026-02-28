@@ -1,14 +1,23 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
-import AppsPage from './pages/AppsPage'
 import StatusPage from './pages/StatusPage'
+import PublicPage from './pages/PublicPage'
+import PublicAppPage from './pages/PublicAppPage'
 import ProtectedRoute from './components/layout/ProtectedRoute'
 
 const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    path: '/public',
+    element: <PublicPage />,
+  },
+  {
+    path: '/public/status/:appId',
+    element: <PublicAppPage />,
   },
   {
     path: '/dashboard',
@@ -20,11 +29,7 @@ const router = createBrowserRouter([
   },
   {
     path: '/apps',
-    element: (
-      <ProtectedRoute>
-        <AppsPage />
-      </ProtectedRoute>
-    ),
+    element: <Navigate to="/dashboard" replace />,
   },
   {
     path: '/status',

@@ -9,8 +9,8 @@ import ListItemIcon from '@mui/material/ListItemIcon'
 import ListItemText from '@mui/material/ListItemText'
 import Toolbar from '@mui/material/Toolbar'
 import DashboardIcon from '@mui/icons-material/Dashboard'
-import AppsIcon from '@mui/icons-material/Apps'
 import MonitorIcon from '@mui/icons-material/Monitor'
+import PublicIcon from '@mui/icons-material/Public'
 import NavBar from './NavBar'
 import { useAuth } from '../../hooks/useAuth'
 
@@ -18,8 +18,8 @@ const DRAWER_WIDTH = 220
 
 const navItems = [
   { label: 'Dashboard', icon: <DashboardIcon />, path: '/dashboard' },
-  { label: 'Apps', icon: <AppsIcon />, path: '/apps' },
   { label: 'Status', icon: <MonitorIcon />, path: '/status' },
+  { label: 'Public page', icon: <PublicIcon />, path: '/public' },
 ]
 
 interface AppShellProps {
@@ -86,7 +86,7 @@ export default function AppShell({ children }: AppShellProps) {
           p: 3,
           width: { sm: `calc(100% - ${DRAWER_WIDTH}px)` },
           minHeight: '100vh',
-          bgcolor: 'grey.50',
+          bgcolor: 'background.default',
         }}
       >
         <Toolbar />

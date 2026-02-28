@@ -2,9 +2,20 @@ export type AppCurrentStatus = 'up' | 'down' | 'unknown'
 
 export interface UptimeSlot {
   slot_start: string
-  is_success: boolean | null
-  status_code: number | null
-  response_time_ms: number | null
+  probe_count: number
+  success_count: number
+  avg_response_time_ms: number | null
+}
+
+export interface Incident {
+  started_at: string
+  ended_at: string
+  ongoing: boolean
+}
+
+export interface AppIncidents {
+  app_id: string
+  incidents: Incident[]
 }
 
 export interface AppStatusSummary {
@@ -25,7 +36,6 @@ export interface AppHistory {
   slots: UptimeSlot[]
   uptime_pct: number | null
   total_slots: number
-  successful_slots: number
 }
 
 export interface StatusSummary {
@@ -34,4 +44,17 @@ export interface StatusSummary {
   apps_down: number
   apps_unknown: number
   overall_uptime_pct: number | null
+}
+
+export interface PublicAppStatus {
+  id: string
+  name: string
+  current_status: AppCurrentStatus
+  uptime_24h_pct: number | null
+  last_probed_at: string | null
+}
+
+export interface PublicStatusResponse {
+  apps: PublicAppStatus[]
+  summary: StatusSummary
 }
